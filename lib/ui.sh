@@ -189,9 +189,9 @@ prompt_yes_no() {
   fi
 
   if [ ! -t 0 ]; then
-    log_error "Interactive confirmation required but stdin is not a TTY"
+    log_warn "Interactive confirmation required but stdin is not a TTY; defaulting to '$default'"
     log_info "Re-run with --yes to proceed non-interactively"
-    exit 1
+    [ "$default" = "y" ] && return 0 || return 1
   fi
 
   log_question "$question $prompt_suffix "

@@ -65,7 +65,7 @@ emit_matrix() {
   local first=1
   local entry name os files overlap
   for entry in "${CI_GROUPS[@]}"; do
-    IFS='|' read -r name os files overlap <<< "$entry"
+    IFS='|' read -r name os files overlap <<<"$entry"
     if [ "$first" -eq 0 ]; then
       json+=','
     fi
@@ -119,8 +119,8 @@ run_overlap_pair() {
   local total_jobs="$1"
   local a="$2"
   local b="$3"
-  local jobs_a=$(( total_jobs / 2 ))
-  local jobs_b=$(( total_jobs - jobs_a ))
+  local jobs_a=$((total_jobs / 2))
+  local jobs_b=$((total_jobs - jobs_a))
   [ "$jobs_a" -ge 1 ] || jobs_a=1
   [ "$jobs_b" -ge 1 ] || jobs_b=1
 
@@ -179,7 +179,7 @@ run_suites() {
         shift
         break
         ;;
-      -h|--help)
+      -h | --help)
         usage
         exit 0
         ;;
@@ -226,7 +226,7 @@ run_group() {
 
   local entry name os files overlap
   for entry in "${CI_GROUPS[@]}"; do
-    IFS='|' read -r name os files overlap <<< "$entry"
+    IFS='|' read -r name os files overlap <<<"$entry"
     if [ "$name" = "$group" ]; then
       # Overlap pair runs concurrently (split worker budget); remaining files sequential.
       if [ -n "$overlap" ]; then
@@ -282,7 +282,7 @@ main() {
     measure)
       measure_suites "$@"
       ;;
-    -h|--help|help|'')
+    -h | --help | help | '')
       usage
       ;;
     *)
