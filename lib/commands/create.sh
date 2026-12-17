@@ -28,12 +28,60 @@ _post_create_copy() {
   fi
 }
 
-# Show next steps after worktree creation (resolves collision for --folder overrides)
-# Usage: _post_create_next_steps branch_name folder_name folder_override repo_root base_dir prefix
+# Check whether a branch alias is already registered at another worktree path.
+# Returns 0 when an explicit path target should be used.
+_worktree_branch_matches_elsewhere() {
+  local branch_name="$1" target_path="$2" repo_root="$3"
+  local records target_canonical path="" branch="" line
+
+  if ! records=$(list_worktree_records "$repo_root"); then
+    log_warn "Could not inspect worktree aliases; using an explicit path target"
+    return 0
+  fi
+  target_canonical=$(canonicalize_path "$target_path" || printf "%s" "$target_path")
+
+  while IFS= read -r line; do
+    case "$line" in
+      "")
+        if [ -n "$path" ] && [ "$branch" = "$branch_name" ]; then
+          local path_canonical
+          path_canonical=$(canonicalize_path "$path" || printf "%s" "$path")
+          if [ "$path" != "$target_path" ] && [ "$path_canonical" != "$target_canonical" ]; then
+            return 0
+          fi
+        fi
+        path=""
+        branch=""
+        ;;
+      "path "*)
+        path=$(_tsv_unescape_field "${line#path }")
+        ;;
+      "branch "*)
+        branch=$(_tsv_unescape_field "${line#branch }")
+        ;;
+    esac
+  done <<EOF
+$records
+EOF
+
+  if [ -n "$path" ] && [ "$branch" = "$branch_name" ]; then
+    local path_canonical
+    path_canonical=$(canonicalize_path "$path" || printf "%s" "$path")
+    if [ "$path" != "$target_path" ] && [ "$path_canonical" != "$target_canonical" ]; then
+      return 0
+    fi
+  fi
+
+  return 1
+}
+
+# Show next steps after worktree creation (resolves collisions for --folder overrides)
+# Usage: _post_create_next_steps branch_name folder_name folder_override repo_root base_dir prefix [worktree_path]
 # shellcheck disable=SC2154  # _ctx_is_main set by resolve_target/unpack_target
 _post_create_next_steps() {
   local branch_name="$1" folder_name="$2" folder_override="$3"
   local repo_root="$4" base_dir="$5" prefix="$6"
+  local worktree_path="${7:-$base_dir/${prefix}${folder_name}}"
 
   local next_steps_id
   if [ -n "$folder_override" ]; then
@@ -45,6 +93,11 @@ _post_create_next_steps() {
       if [ "$_ctx_is_main" = "1" ]; then
         # Collision: folder name matches current branch, use branch name instead
         next_steps_id="$branch_name"
+      elif [ "$_ctx_worktree_path" != "$worktree_path" ] || \
+        _worktree_branch_matches_elsewhere "$folder_name" "$worktree_path" "$repo_root"; then
+        # A previous worktree may own this folder/branch alias. Use the
+        # registered path so the suggestion always selects the new checkout.
+        next_steps_id="path:$(_tsv_escape_field "$worktree_path")"
       else
         next_steps_id="$folder_name"
       fi
@@ -288,7 +341,7 @@ _cmd_create_impl() {
   [ "$open_editor" -eq 1 ] && { _auto_launch_editor "$worktree_path" || true; }
   [ "$start_ai" -eq 1 ] && { _auto_launch_ai "$worktree_path" "$repo_root" "$branch_name" || true; }
   if [ "$open_editor" -eq 0 ] && [ "$start_ai" -eq 0 ]; then
-    _post_create_next_steps "$branch_name" "$folder_name" "$folder_override" "$repo_root" "$base_dir" "$prefix"
+    _post_create_next_steps "$branch_name" "$folder_name" "$folder_override" "$repo_root" "$base_dir" "$prefix" "$worktree_path"
   fi
 }
 

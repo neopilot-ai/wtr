@@ -20,6 +20,18 @@ _cmd_create_capture_stdout() {
   cmd_create "$@" > "$stdout_file"
 }
 
+assert_next_steps_suggestions() {
+  local target="$1" expected_path="$2"
+  [ "$target" = "path:$(_tsv_escape_field "$expected_path")" ]
+  [ -d "$expected_path" ]
+  [[ "$output" == *"git wtr editor $target"* ]]
+  [[ "$output" == *"git wtr ai $target"* ]]
+  [[ "$output" == *"git wtr go $target"* ]]
+  run "$PROJECT_ROOT/bin/wtr" go "$target"
+  [ "$status" -eq 0 ]
+  [ "$output" = "$expected_path" ]
+}
+
 # Note: --from HEAD is needed because test repos have no origin remote,
 # so resolve_default_branch can't detect a default branch.
 
@@ -170,6 +182,15 @@ _cmd_create_capture_stdout() {
 @test "cmd_create creates worktree with --folder override" {
   cmd_create folder-branch --from HEAD --folder my-custom --no-fetch --yes
   [ -d "$TEST_WORKTREES_DIR/my-custom" ]
+}
+
+@test "new CLI targets the created checkout when a branch in the previous base shadows its folder" {
+  create_test_worktree review
+  git config wtr.worktrees.dir "$TEST_WORKTREES_DIR/{repo}"
+  local created="$TEST_WORKTREES_DIR/${TEST_REPO##*/}/review"
+  run "$PROJECT_ROOT/bin/wtr" new feature/auth --folder review --from HEAD --no-fetch --no-copy --no-hooks --yes
+  [ "$status" -eq 0 ]
+  assert_next_steps_suggestions "path:$(_tsv_escape_field "$created")" "$created"
 }
 
 @test "cmd_create rejects --folder + --name together" {

@@ -84,7 +84,7 @@ The identity includes device, inode, and birth time with nanosecond precision. I
 ```bash
 # Base directory for worktrees
 # Default: <repo-name>-worktrees (sibling to repo)
-# Supports: absolute paths, repo-relative paths, tilde expansion
+# Supports absolute paths, repo-relative paths, tilde expansion and {repo}
 wtr.worktrees.dir = <path>
 
 # Examples:
@@ -106,6 +106,37 @@ wtr.defaultBranch = main
 # Default remote for fetches, tracking, and default base refs (default: origin)
 wtr.defaultRemote = upstream
 ```
+
+To give every repository a sibling workspace, run
+
+```bash
+git config --global wtr.worktrees.dir '../{repo}-workspace'
+```
+
+For a main checkout at `/src/foo`, this puts new worktrees in
+`/src/foo-workspace`, even when you run `git wtr new` from a linked worktree
+or a subdirectory. Each `{repo}` in the configured path expands once to the
+main repository's directory name. You can also use it in absolute paths and
+paths such as `~/worktrees/{repo}`. The same rule applies to `WTR_WORKTREES_DIR`.
+
+If your path already contains the literal text `{repo}`, change it to
+`{{repo}}` to keep that text. Existing worktrees stay where they are.
+Without a configured directory, the default remains `<repo-name>-worktrees`.
+
+Upgrade all clients and automation sharing a checkout before enabling this
+setting. Older versions treat `{repo}` literally. Mixing versions can make the
+same folder alias select different worktrees, and older cleanup commands can
+skip worktrees. During an upgrade or rollback, use `git wtr list --ids` and
+pass the exact `path:` identifier to commands such as `git wtr rm`. Preview
+cleanup with `git wtr clean --merged --dry-run` on the upgraded client.
+The preview checks registered worktrees without fetching or pruning, even
+when the newly configured directory does not exist yet. In that case,
+actual PR cleanup still skips removal. Restore the previous concrete path
+or create the new workspace first, then preview again before removing.
+
+The prefix combines with the sanitized folder name. For example, a `dev-`
+prefix and branch `feature/auth` create the folder `dev-feature-auth` beneath
+the configured base directory.
 
 > [!IMPORTANT]
 > If storing worktrees inside the repository, add the directory to `.gitignore`.

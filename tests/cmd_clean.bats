@@ -37,6 +37,26 @@ teardown() {
   [ "$status" -eq 0 ]
 }
 
+@test "cmd_clean preserves registered worktrees when the expanded base is missing" {
+  create_test_worktree "registered-elsewhere"
+  git config wtr.worktrees.dir "$TEST_WORKTREES_DIR/{repo}-missing"
+
+  _clean_detect_provider() { printf "github"; }
+  ensure_provider_cli() { return 0; }
+  check_branch_merged() { return 0; }
+
+  run cmd_clean --merged --yes --force --to main
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Skipping PR cleanup because the configured directory is missing"* ]]
+  [ -d "$TEST_WORKTREES_DIR/registered-elsewhere" ]
+
+  run cmd_clean --merged --dry-run --force --to main
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"[dry-run] Would remove: registered-elsewhere"* ]]
+  [ -d "$TEST_WORKTREES_DIR/registered-elsewhere" ]
+  [ ! -d "$TEST_WORKTREES_DIR/${TEST_REPO##*/}-missing" ]
+}
+
 # ── _clean_detect_provider ──────────────────────────────────────────────────
 
 @test "_clean_detect_provider fails without remote" {

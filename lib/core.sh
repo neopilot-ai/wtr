@@ -46,6 +46,20 @@ canonicalize_path() {
   ( unset CDPATH && cd -P -- "$path" 2>/dev/null && pwd -P )
 }
 
+# Canonicalize an existing directory and assign it to a caller-local variable.
+# Usage: _canonicalize_path_into variable_name path
+_canonicalize_path_into() {
+  local variable_name="$1" path="$2" canonical
+
+  case "$variable_name" in
+    dir_canonical|active_worktree_canonical|active_worktree_path) ;;
+    *) return 1 ;;
+  esac
+
+  canonical=$(canonicalize_path "$path") || return 1
+  printf -v "$variable_name" "%s" "$canonical"
+}
+
 # Check whether Git ignores the directory rel_path in repo_root.
 # Delegates to `git check-ignore` on "$rel/" so regex and glob metacharacters
 # (e.g. '.', '+', '$', unescaped vs escaped '[...]') follow Git's actual ignore
@@ -57,6 +71,81 @@ _gitignore_ignores_dir() {
   git -C "$repo_root" check-ignore -q --no-index -- "$rel/" 2>/dev/null
 }
 
+# Expand {repo} without re-expanding text inserted from the repository name.
+# A doubled token escapes to the literal text {repo}.
+_expand_repo_placeholder() {
+  local value="$1" repo_name="$2" expanded=""
+
+  while [ -n "$value" ]; do
+    if [ "${value:0:8}" = '{{repo}}' ]; then
+      expanded="${expanded}{repo}"
+      value="${value:8}"
+    elif [ "${value:0:6}" = '{repo}' ]; then
+      expanded="${expanded}${repo_name}"
+      value="${value:6}"
+    else
+      expanded="${expanded}${value:0:1}"
+      value="${value:1}"
+    fi
+  done
+
+  printf "%s" "$expanded"
+}
+
+# Canonicalize existing path components and lexically normalize missing ones.
+# This lets resolve_base_dir detect repository containment without creating the
+# configured directory, including paths that pass through symlinks.
+_canonicalize_path_with_missing() {
+  local path="$1" remaining part candidate current="/"
+
+  case "$path" in
+    /*) remaining="${path#/}" ;;
+    *)
+      path="$PWD/$path"
+      remaining="${path#/}"
+      ;;
+  esac
+
+  while [ -n "$remaining" ]; do
+    case "$remaining" in
+      */*)
+        part="${remaining%%/*}"
+        remaining="${remaining#*/}"
+        ;;
+      *)
+        part="$remaining"
+        remaining=""
+        ;;
+    esac
+
+    case "$part" in
+      ""|.) continue ;;
+      ..)
+        current="${current%/*}"
+        [ -n "$current" ] || current="/"
+        ;;
+      *)
+        if [ "$current" = "/" ]; then
+          candidate="/$part"
+        else
+          candidate="$current/$part"
+        fi
+        if [ -d "$candidate" ]; then
+          local canonical_candidate
+          if canonical_candidate=$(canonicalize_path "$candidate"); then
+            current="$canonical_candidate"
+          else
+            current="$candidate"
+          fi
+        else
+          current="$candidate"
+        fi
+        ;;
+    esac
+  done
+
+  printf "%s" "$current"
+}
 
 # Resolve the base directory for worktrees
 # Usage: resolve_base_dir repo_root
@@ -74,7 +163,8 @@ resolve_base_dir() {
     # Default: <repo>-worktrees next to the repo
     base_dir="$(dirname "$repo_root")/${repo_name}-worktrees"
   else
-    # Expand literal tilde to home directory
+    # Expand a leading tilde before {repo}, so a repository actually named
+    # "~" cannot turn a relative path into a home-directory path.
     # Patterns must quote ~ to prevent bash tilde expansion in case arms
     # shellcheck disable=SC2088
     case "$base_dir" in
@@ -82,22 +172,20 @@ resolve_base_dir() {
       "~") base_dir="$HOME" ;;
     esac
 
+    base_dir=$(_expand_repo_placeholder "$base_dir" "$repo_name")
+
     # Check if absolute or relative
     if [ "${base_dir#/}" = "$base_dir" ]; then
       # Relative path - resolve from repo root
       base_dir="$repo_root/$base_dir"
     fi
-    # Absolute paths (starting with /) are used as-is
   fi
 
-  # Canonicalize base_dir if it exists
-  if [ -d "$base_dir" ]; then
-    local canonical_base
-    canonical_base=$(canonicalize_path "$base_dir")
-    if [ -n "$canonical_base" ]; then
-      base_dir="$canonical_base"
-    fi
-    # If canonicalization fails (empty result), base_dir keeps its absolute form
+  # Resolve existing ancestors and normalize missing path components without
+  # creating directories. This is also used for the containment check below.
+  local canonical_base
+  if canonical_base=$(_canonicalize_path_with_missing "$base_dir"); then
+    base_dir="$canonical_base"
   fi
 
   # Canonicalize repo_root before comparison
@@ -110,7 +198,10 @@ resolve_base_dir() {
   fi
 
   # Warn if worktree dir is inside repo (but not a sibling)
-  if [[ "$base_dir" == "$canonical_repo_root"/* ]]; then
+  if [ "$base_dir" = "$canonical_repo_root" ]; then
+    log_warn "Worktrees are configured directly inside the main repository"
+    log_warn "Consider setting wtr.worktrees.dir to a directory outside the repository"
+  elif [[ "$base_dir" == "$canonical_repo_root"/* ]]; then
     local rel_path="${base_dir#"$canonical_repo_root"/}"
     # Check if .gitignore exists and whether it includes the worktree directory
     if [ -f "$canonical_repo_root/.gitignore" ]; then
@@ -424,6 +515,58 @@ resolve_target() {
   local base_dir="$3"
   local prefix="$4"
   local path branch sanitized_name
+
+  case "$identifier" in
+    path:/*)
+      local target_path="${identifier#path:}" target_path_canonical
+      target_path=$(_tsv_unescape_field "$target_path")
+      target_path_canonical=$(canonicalize_path "$target_path" || printf "%s" "$target_path")
+
+      local path_is_main="" worktree_path="" worktree_branch="" line
+      while IFS= read -r line; do
+        case "$line" in
+          "")
+            if [ -n "$worktree_path" ]; then
+              local canonical_worktree_path
+              canonical_worktree_path=$(canonicalize_path "$worktree_path" || printf "%s" "$worktree_path")
+              if [ "$worktree_path" = "$target_path" ] || \
+                 [ "$canonical_worktree_path" = "$target_path_canonical" ]; then
+                _print_resolved_target "$path_is_main" "$worktree_path" "$worktree_branch"
+                return 0
+              fi
+            fi
+            path_is_main=""
+            worktree_path=""
+            worktree_branch=""
+            ;;
+          "is_main "*)
+            path_is_main="${line#is_main }"
+            ;;
+          "path "*)
+            worktree_path=$(_tsv_unescape_field "${line#path }")
+            ;;
+          "branch "*)
+            worktree_branch=$(_tsv_unescape_field "${line#branch }")
+            ;;
+        esac
+      done <<EOF
+$(list_worktree_records "$repo_root")
+EOF
+
+      if [ -n "$worktree_path" ]; then
+        local canonical_worktree_path
+        canonical_worktree_path=$(canonicalize_path "$worktree_path" || printf "%s" "$worktree_path")
+        if [ "$worktree_path" = "$target_path" ] || \
+           [ "$canonical_worktree_path" = "$target_path_canonical" ]; then
+          _print_resolved_target "$path_is_main" "$worktree_path" "$worktree_branch"
+          return 0
+        fi
+      fi
+
+      log_error "Worktree not found at path: $target_path"
+      return 1
+      ;;
+  esac
 
   # Special case: ID 1 is always the repo root
   if [ "$identifier" = "1" ]; then
