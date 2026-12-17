@@ -14,7 +14,7 @@ declare _ctx_copy_includes _ctx_copy_excludes
 # Returns: 0 if unsafe, 1 if safe
 _is_unsafe_path() {
   case "$1" in
-    /*|*/../*|../*|*/..|..) return 0 ;;
+    /* | */../* | ../* | */.. | ..) return 0 ;;
   esac
   return 1
 }
@@ -32,7 +32,7 @@ _copy_components_safe() {
       *) remaining="" ;;
     esac
     case "$component" in
-      ""|.) continue ;;
+      "" | .) continue ;;
       .[gG][iI][tT]) return 1 ;;
     esac
     current="$current/$component"
@@ -47,7 +47,10 @@ _copy_discovery_records() {
   local entry
   while IFS= read -r -d '' entry; do
     case "$entry" in
-      *$'\n'*) log_warn "Skipping copy path containing a newline"; continue ;;
+      *$'\n'*)
+        log_warn "Skipping copy path containing a newline"
+        continue
+        ;;
     esac
     printf '%s\n' "$entry"
   done
@@ -175,14 +178,23 @@ _fast_copy_dir() {
       if ! cp -cRP -- "$src" "$staging/" 2>/dev/null; then
         # Only this invocation's staging output is eligible for removal.
         rm -rf -- "${staging:?}/${src##*/}"
-        cp -RP -- "$src" "$staging/" || { rm -rf -- "$staging"; return 1; }
+        cp -RP -- "$src" "$staging/" || {
+          rm -rf -- "$staging"
+          return 1
+        }
       fi
       ;;
     linux)
-      cp --reflink=auto -RP -- "$src" "$staging/" || { rm -rf -- "$staging"; return 1; }
+      cp --reflink=auto -RP -- "$src" "$staging/" || {
+        rm -rf -- "$staging"
+        return 1
+      }
       ;;
     *)
-      cp -RP -- "$src" "$staging/" || { rm -rf -- "$staging"; return 1; }
+      cp -RP -- "$src" "$staging/" || {
+        rm -rf -- "$staging"
+        return 1
+      }
       ;;
   esac
   # Never introduce Git control files, including nested repositories.
@@ -372,7 +384,7 @@ _directory_exclude_suffix() {
   esac
 
   case "$exclude_pattern" in
-    .git|*/.git|.git/*|*/.git/*) return 1 ;;
+    .git | */.git | .git/* | */.git/*) return 1 ;;
   esac
 
   local prefix suffix matched_suffix
@@ -422,7 +434,7 @@ _exclude_root_is_safe() {
       *) remaining="" ;;
     esac
     case "$component" in
-      ""|.) continue ;;
+      "" | .) continue ;;
       .[gG][iI][tT]) return 1 ;;
     esac
     current="$current/$component"
@@ -455,7 +467,7 @@ _remove_directory_exclude_matches() {
     name="${matched_path##*/}"
     # Also reject glob spellings of dot, dot-dot, and Git metadata.
     case "$name" in
-      .|..|.[gG][iI][tT]) continue ;;
+      . | .. | .[gG][iI][tT]) continue ;;
     esac
     if [ -n "$suffix" ]; then
       if [ -d "$matched_path" ] && [ ! -L "$matched_path" ]; then
@@ -495,7 +507,7 @@ _apply_directory_excludes() {
         */)
           log_warn "Skipping overly broad exclude suffix: $exclude_pattern"
           ;;
-        .git|*/.git|.git/*|*/.git/*)
+        .git | */.git | .git/* | */.git/*)
           log_warn "Skipping exclude pattern targeting .git metadata: $exclude_pattern"
           ;;
       esac
@@ -737,10 +749,10 @@ _copy_resolved_directories() {
     mkdir -p "$dest_parent"
 
     if { if _has_subdir_excludes "$dir_path" "$excludes"; then
-           _selective_copy_dir "$dir_path" "$dst_root" "$excludes"
-         else
-           _fast_copy_dir "$dir_path" "$dest_parent/"
-         fi; }; then
+      _selective_copy_dir "$dir_path" "$dst_root" "$excludes"
+    else
+      _fast_copy_dir "$dir_path" "$dest_parent/"
+    fi; }; then
       log_info "Copied directory $dir_path"
       copied_count=$((copied_count + 1))
     else

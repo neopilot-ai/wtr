@@ -9,22 +9,22 @@ cmd_config() {
   # Parse args flexibly: action, key, value, and --global/--local anywhere
   while [ $# -gt 0 ]; do
     case "$1" in
-      --global|global)
+      --global | global)
         scope="global"
         shift
         ;;
-      --local|local)
+      --local | local)
         scope="local"
         shift
         ;;
-      --system|system)
+      --system | system)
         scope="system"
         shift
         ;;
-      -h|--help)
+      -h | --help)
         show_command_help
         ;;
-      get|set|unset|add|list)
+      get | set | unset | add | list)
         action="$1"
         shift
         ;;
@@ -63,7 +63,7 @@ cmd_config() {
   # Reject --system for write operations (requires root, not commonly useful)
   if [ "$scope" = "system" ]; then
     case "$action" in
-      set|add|unset)
+      set | add | unset)
         log_error "--system is not supported for write operations (requires root privileges)"
         log_error "Use --local or --global instead"
         exit 1

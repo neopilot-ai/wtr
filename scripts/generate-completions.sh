@@ -25,12 +25,24 @@ EOF
 
 # Source just the registry variables (no side effects — we only need the data)
 # Stub out all functions these files define to avoid dependency issues
-log_error() { :; }; log_info() { :; }; log_warn() { :; }; log_step() { :; }
-cfg_default() { :; }; cfg_get() { :; }; cfg_get_all() { :; }; cfg_get_file() { :; }
-cfg_map_to_file_key() { :; }; cfg_map_from_file_key() { :; }; _cfg_is_known_key() { :; }
-show_command_help() { :; }; _cfg_editor_default() { echo "none"; }; _cfg_ai_default() { echo "none"; }
-command() { :; }; _wtrconfig_path() { :; }
-discover_repo_root() { :; }; resolve_base_dir() { :; }
+log_error() { :; }
+log_info() { :; }
+log_warn() { :; }
+log_step() { :; }
+cfg_default() { :; }
+cfg_get() { :; }
+cfg_get_all() { :; }
+cfg_get_file() { :; }
+cfg_map_to_file_key() { :; }
+cfg_map_from_file_key() { :; }
+_cfg_is_known_key() { :; }
+show_command_help() { :; }
+_cfg_editor_default() { echo "none"; }
+_cfg_ai_default() { echo "none"; }
+command() { :; }
+_wtrconfig_path() { :; }
+discover_repo_root() { :; }
+resolve_base_dir() { :; }
 
 # shellcheck disable=SC1091
 . "$SCRIPT_DIR/lib/adapters.sh" 2>/dev/null || true
@@ -75,7 +87,7 @@ get_config_keys() {
   for pair in "${_CFG_KEY_MAP[@]}"; do
     keys="$keys ${pair%%|*}"
   done
-  echo "$keys" | xargs  # trim whitespace
+  echo "$keys" | xargs # trim whitespace
 }
 
 # ── Resolve data ─────────────────────────────────────────────────────────────
@@ -668,24 +680,24 @@ MIDDLE2
   for key in $CONFIG_KEYS; do
     local desc
     case "$key" in
-      wtr.worktrees.dir)    desc="Worktrees base directory" ;;
+      wtr.worktrees.dir) desc="Worktrees base directory" ;;
       wtr.worktrees.prefix) desc="Worktree folder prefix" ;;
-      wtr.defaultBranch)    desc="Default branch" ;;
-      wtr.defaultRemote)    desc="Default remote" ;;
-      wtr.editor.default)   desc="Default editor" ;;
+      wtr.defaultBranch) desc="Default branch" ;;
+      wtr.defaultRemote) desc="Default remote" ;;
+      wtr.editor.default) desc="Default editor" ;;
       wtr.editor.workspace) desc="Path to workspace file (.code-workspace)" ;;
-      wtr.ai.default)       desc="Default AI tool" ;;
-      wtr.provider)         desc="Hosting provider (github, gitlab)" ;;
-      wtr.copy.include)     desc="Files to copy" ;;
-      wtr.copy.exclude)     desc="Files to exclude" ;;
+      wtr.ai.default) desc="Default AI tool" ;;
+      wtr.provider) desc="Hosting provider (github, gitlab)" ;;
+      wtr.copy.include) desc="Files to copy" ;;
+      wtr.copy.exclude) desc="Files to exclude" ;;
       wtr.copy.includeDirs) desc="Directories to copy (e.g., node_modules)" ;;
       wtr.copy.excludeDirs) desc="Directories to exclude" ;;
-      wtr.hook.postCreate)  desc="Post-create hook" ;;
-      wtr.hook.preRemove)   desc="Pre-remove hook (abort on failure)" ;;
-      wtr.hook.postRemove)  desc="Post-remove hook" ;;
-      wtr.hook.postCd)      desc="Post-cd hook (shell integration only)" ;;
-      wtr.ui.color)         desc="Color output mode (auto, always, never)" ;;
-      *)                    desc="$key" ;;
+      wtr.hook.postCreate) desc="Post-create hook" ;;
+      wtr.hook.preRemove) desc="Pre-remove hook (abort on failure)" ;;
+      wtr.hook.postRemove) desc="Post-remove hook" ;;
+      wtr.hook.postCd) desc="Post-cd hook (shell integration only)" ;;
+      wtr.ui.color) desc="Color output mode (auto, always, never)" ;;
+      *) desc="$key" ;;
     esac
     printf "  %s\t'%s'\n" "$key" "$desc"
   done
@@ -719,9 +731,9 @@ if [ "${1:-}" = "--check" ]; then
   tmpdir=$(mktemp -d)
   trap 'rm -rf "$tmpdir"' EXIT
 
-  generate_bash > "$tmpdir/wtr.bash"
-  generate_zsh > "$tmpdir/_git-wtr"
-  generate_fish > "$tmpdir/git-wtr.fish"
+  generate_bash >"$tmpdir/wtr.bash"
+  generate_zsh >"$tmpdir/_git-wtr"
+  generate_fish >"$tmpdir/git-wtr.fish"
 
   stale=0
   for file in wtr.bash _git-wtr git-wtr.fish; do
@@ -742,9 +754,9 @@ if [ "${1:-}" = "--check" ]; then
 fi
 
 # Generate and write completion files
-generate_bash > "$SCRIPT_DIR/completions/wtr.bash"
-generate_zsh  > "$SCRIPT_DIR/completions/_git-wtr"
-generate_fish > "$SCRIPT_DIR/completions/git-wtr.fish"
+generate_bash >"$SCRIPT_DIR/completions/wtr.bash"
+generate_zsh >"$SCRIPT_DIR/completions/_git-wtr"
+generate_fish >"$SCRIPT_DIR/completions/git-wtr.fish"
 
 echo "Generated completion files:"
 echo "  completions/wtr.bash"

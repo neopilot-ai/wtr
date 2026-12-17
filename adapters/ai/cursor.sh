@@ -3,9 +3,9 @@
 
 # Check if Cursor agent/CLI is available
 ai_can_start() {
-  command -v agent >/dev/null 2>&1 \
-    || command -v cursor-agent >/dev/null 2>&1 \
-    || command -v cursor >/dev/null 2>&1
+  command -v agent >/dev/null 2>&1 ||
+    command -v cursor-agent >/dev/null 2>&1 ||
+    command -v cursor >/dev/null 2>&1
 }
 
 # Start Cursor agent in a directory

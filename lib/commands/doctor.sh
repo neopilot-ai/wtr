@@ -32,7 +32,7 @@ cmd_doctor() {
     if [ -d "$base_dir" ]; then
       local count
       count=$(git worktree list --porcelain 2>/dev/null | grep -c '^worktree ' || true)
-      count=$((count - 1))  # Exclude main worktree
+      count=$((count - 1)) # Exclude main worktree
       [ "$count" -lt 0 ] && count=0
       echo "[OK] Worktrees directory: $base_dir ($count worktrees)"
     else
@@ -123,10 +123,10 @@ cmd_doctor() {
   local _shell_name _rc_file
   _shell_name="$(basename "${SHELL:-bash}")"
   case "$_shell_name" in
-    zsh)  _rc_file="$HOME/.zshrc" ;;
+    zsh) _rc_file="$HOME/.zshrc" ;;
     bash) _rc_file="$HOME/.bashrc" ;;
     fish) _rc_file="$HOME/.config/fish/config.fish" ;;
-    *)    _rc_file="" ;;
+    *) _rc_file="" ;;
   esac
   if [ -n "$_rc_file" ] && [ -f "$_rc_file" ] && grep -qE 'git wtr init|wtr/init-' "$_rc_file" 2>/dev/null; then
     echo "[OK] Shell integration: loaded (wtr cd available)"

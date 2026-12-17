@@ -98,7 +98,7 @@ EOF
 
   while [ $# -gt 0 ]; do
     case "$1" in
-      -h|--help)
+      -h | --help)
         show_command_help
         ;;
       --)

@@ -85,7 +85,7 @@ _hooks_repo_root() {
   local config_file="$1"
   (
     cd "$(dirname "$config_file")" 2>/dev/null &&
-    pwd -P
+      pwd -P
   )
 }
 
@@ -105,7 +105,7 @@ _hooks_repo_identity() {
   birth_time="${identity#*:*:}"
   birth_time="${birth_time%%:*}"
   case "$birth_time" in
-    ''|0|0.*|*[!0-9.]*) return 1 ;;
+    '' | 0 | 0.* | *[!0-9.]*) return 1 ;;
   esac
   printf '%s\n%s\n' "$common_dir" "$identity"
 }
@@ -214,7 +214,7 @@ _hooks_write_trust_marker() {
   canonical_config_file=$(_hooks_canonical_config_path "$config_file") || return 1
   temp_path="$(mktemp "$_WTR_TRUST_DIR/.trust.XXXXXX")" || return 1
 
-  if ! printf '%s\n' "$canonical_config_file" > "$temp_path"; then
+  if ! printf '%s\n' "$canonical_config_file" >"$temp_path"; then
     rm -f "$temp_path"
     return 1
   fi

@@ -52,8 +52,8 @@ _clean_should_skip() {
   fi
 
   if [ "$force" -eq 0 ]; then
-    if ! git -C "$dir" diff --quiet 2>/dev/null || \
-       ! git -C "$dir" diff --cached --quiet 2>/dev/null; then
+    if ! git -C "$dir" diff --quiet 2>/dev/null ||
+      ! git -C "$dir" diff --cached --quiet 2>/dev/null; then
       log_warn "Skipping $branch (has uncommitted changes)"
       return 0
     fi
@@ -85,7 +85,7 @@ _clean_locked_phantoms() {
           log_warn "Locked worktree entry with missing directory: $dir"
           if [ "$dry_run" -eq 1 ]; then
             log_info "[dry-run] Would unlock and prune: $dir"
-          elif [ "$force" -eq 1 ] || [ "$yes_mode" -eq 1 ] || \
+          elif [ "$force" -eq 1 ] || [ "$yes_mode" -eq 1 ] ||
             prompt_yes_no "Unlock and prune '$dir'?"; then
             if git -C "$repo_root" worktree unlock "$dir" 2>/dev/null; then
               log_info "Unlocked missing worktree entry: $dir"
@@ -160,8 +160,8 @@ _clean_report_retained_branch() {
   # Rebase/bisect can detach HEAD while still reserving the original branch.
   # Preserve git branch's protection for those operations as well.
   local common_dir state_file state_branch
-  if ! common_dir=$(git -C "$repo_root" rev-parse --git-common-dir 2>/dev/null) || \
-     [ -z "$common_dir" ]; then
+  if ! common_dir=$(git -C "$repo_root" rev-parse --git-common-dir 2>/dev/null) ||
+    [ -z "$common_dir" ]; then
     log_warn "Kept branch $branch (could not verify rebase/bisect state)"
     return 0
   fi
@@ -185,8 +185,8 @@ _clean_report_retained_branch() {
     log_warn "Kept branch $branch (branch ref is symbolic)"
     return 0
   fi
-  if ! current_tip=$(git -C "$repo_root" rev-parse --verify "$branch_ref^{commit}" 2>/dev/null) || \
-     [ "$current_tip" != "$branch_tip" ]; then
+  if ! current_tip=$(git -C "$repo_root" rev-parse --verify "$branch_ref^{commit}" 2>/dev/null) ||
+    [ "$current_tip" != "$branch_tip" ]; then
     log_warn "Kept branch $branch (tip changed or could not be verified)"
     return 0
   fi
@@ -233,7 +233,7 @@ _clean_prs() {
   # Freeze shorthand such as team/main before fetching can create or prune
   # refs/remotes/team/main. The provider treats refs/heads/... as literal.
   case "$target_ref" in
-    refs/heads/*|refs/remotes/*|origin/*|upstream/*) ;;
+    refs/heads/* | refs/remotes/* | origin/* | upstream/*) ;;
     */*) target_ref="refs/heads/$(normalize_target_ref "$target_ref")" || return 1 ;;
   esac
 
@@ -273,8 +273,8 @@ _clean_prs() {
 
           # Never fall back to branch-name-only matching, even with --force.
           local branch_tip
-          if ! branch_tip=$(git -C "$dir" rev-parse --verify 'HEAD^{commit}' 2>/dev/null) || \
-             [ -z "$branch_tip" ]; then
+          if ! branch_tip=$(git -C "$dir" rev-parse --verify 'HEAD^{commit}' 2>/dev/null) ||
+            [ -z "$branch_tip" ]; then
             log_warn "Skipping $branch (could not resolve HEAD to a commit in $dir)"
             skipped=$((skipped + 1))
             continue
@@ -305,10 +305,10 @@ _clean_prs() {
               # Hooks (or concurrent Git commands) may change the checked-out
               # branch or its tip. --force must not override provider validation.
               local current_ref current_tip
-              if ! current_ref=$(git -C "$dir" symbolic-ref --quiet HEAD 2>/dev/null) || \
-                 [ "$current_ref" != "refs/heads/$branch" ] || \
-                 ! current_tip=$(git -C "$dir" rev-parse --verify "refs/heads/$branch^{commit}" 2>/dev/null) || \
-                 [ "$current_tip" != "$branch_tip" ]; then
+              if ! current_ref=$(git -C "$dir" symbolic-ref --quiet HEAD 2>/dev/null) ||
+                [ "$current_ref" != "refs/heads/$branch" ] ||
+                ! current_tip=$(git -C "$dir" rev-parse --verify "refs/heads/$branch^{commit}" 2>/dev/null) ||
+                [ "$current_tip" != "$branch_tip" ]; then
                 log_warn "Skipping $branch (branch identity or tip changed, or could not be verified after preRemove)"
                 skipped=$((skipped + 1))
                 continue

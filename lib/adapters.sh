@@ -78,10 +78,14 @@ _load_from_editor_registry() {
   local entry="$1"
   # Parse: name|cmd|type|err_msg|flags
   local remainder="$entry"
-  local name="${remainder%%|*}"; remainder="${remainder#*|}"
-  local cmd="${remainder%%|*}"; remainder="${remainder#*|}"
-  local type="${remainder%%|*}"; remainder="${remainder#*|}"
-  local err_msg="${remainder%%|*}"; remainder="${remainder#*|}"
+  local name="${remainder%%|*}"
+  remainder="${remainder#*|}"
+  local cmd="${remainder%%|*}"
+  remainder="${remainder#*|}"
+  local type="${remainder%%|*}"
+  remainder="${remainder#*|}"
+  local err_msg="${remainder%%|*}"
+  remainder="${remainder#*|}"
   local flags="$remainder"
 
   _EDITOR_CMD="$cmd"
@@ -102,7 +106,7 @@ _load_from_editor_registry() {
 
   case "$type" in
     terminal) _editor_define_terminal ;;
-    *)        _editor_define_standard ;;
+    *) _editor_define_standard ;;
   esac
 }
 
@@ -112,9 +116,12 @@ _load_from_ai_registry() {
   local entry="$1"
   # Parse: name|cmd|err_msg|info_lines
   local remainder="$entry"
-  local name="${remainder%%|*}"; remainder="${remainder#*|}"
-  local cmd="${remainder%%|*}"; remainder="${remainder#*|}"
-  local err_msg="${remainder%%|*}"; remainder="${remainder#*|}"
+  local name="${remainder%%|*}"
+  remainder="${remainder#*|}"
+  local cmd="${remainder%%|*}"
+  remainder="${remainder#*|}"
+  local err_msg="${remainder%%|*}"
+  remainder="${remainder#*|}"
   local info_lines_raw="$remainder"
 
   _AI_CMD="$cmd"
@@ -124,7 +131,7 @@ _load_from_ai_registry() {
   if [ -n "$info_lines_raw" ]; then
     local old_ifs="$IFS"
     IFS=';'
-    set -f  # Disable globbing during split
+    set -f # Disable globbing during split
     # shellcheck disable=SC2086
     set -- $info_lines_raw
     set +f
@@ -340,7 +347,8 @@ _ai_define_standard() {
 
   # shellcheck disable=SC2317
   ai_start() {
-    local path="$1"; shift
+    local path="$1"
+    shift
     if ! ai_can_start; then
       log_error "$_AI_ERR_MSG"
       local _line
@@ -442,8 +450,8 @@ resolve_workspace_file() {
 _load_adapter() {
   local type="$1" name="$2" label="$3" builtin_list="$4" path_hint="$5"
   local parsed_args=()
-  if ! _parse_configured_command parsed_args "$name" \
-    || ! _configured_command_is_safe "${parsed_args[@]}"; then
+  if ! _parse_configured_command parsed_args "$name" ||
+    ! _configured_command_is_safe "${parsed_args[@]}"; then
     log_error "$label '$name' is not a safe executable command"
     log_info "Use a PATH command name, optionally with flags (e.g., 'code --wait')"
     return 1

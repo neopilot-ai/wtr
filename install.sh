@@ -88,7 +88,7 @@ detect_platform() {
     Linux)
       echo "linux"
       ;;
-    MINGW*|MSYS*|CYGWIN*)
+    MINGW* | MSYS* | CYGWIN*)
       echo "windows"
       ;;
     *)

@@ -9,7 +9,7 @@ cmd_copy() {
 --all|-a"
   parse_args "$_spec" "$@"
 
-  local source="${_arg_from:-1}"  # Default: main repo
+  local source="${_arg_from:-1}" # Default: main repo
   local -a targets=("${_pa_positional[@]}")
   local all_mode="${_arg_all:-0}"
   local dry_run="${_arg_dry_run:-0}"
@@ -46,7 +46,7 @@ cmd_copy() {
   local excludes dir_includes="" dir_excludes=""
   if [ -z "$patterns" ]; then
     merge_copy_patterns "$repo_root"
-  
+
     patterns="$_ctx_copy_includes" excludes="$_ctx_copy_excludes"
     dir_includes=$(cfg_get_all wtr.copy.includeDirs copy.includeDirs)
     dir_excludes=$(cfg_get_all wtr.copy.excludeDirs copy.excludeDirs)
@@ -77,7 +77,7 @@ cmd_copy() {
     local _branch
     while IFS= read -r _branch; do
       [ -n "$_branch" ] && targets+=("$_branch")
-    done <<< "$all_branches"
+    done <<<"$all_branches"
   fi
 
   # Process each target
@@ -86,7 +86,7 @@ cmd_copy() {
   for target_id in "${targets[@]}"; do
     local dst_path dst_branch
     resolve_worktree "$target_id" "$repo_root" "$base_dir" "$prefix" || continue
-  
+
     dst_path="$_ctx_worktree_path" dst_branch="$_ctx_branch"
 
     # Skip if source == destination

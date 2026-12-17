@@ -11,7 +11,7 @@ detect_os() {
     linux*)
       echo "linux"
       ;;
-    msys*|cygwin*|win32*)
+    msys* | cygwin* | win32*)
       echo "windows"
       ;;
     *)
@@ -23,7 +23,7 @@ detect_os() {
         Linux)
           echo "linux"
           ;;
-        MINGW*|MSYS*|CYGWIN*)
+        MINGW* | MSYS* | CYGWIN*)
           echo "windows"
           ;;
         *)

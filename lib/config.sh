@@ -82,10 +82,10 @@ cfg_get() {
   local flag=""
 
   case "$scope" in
-    local)  flag="--local" ;;
+    local) flag="--local" ;;
     global) flag="--global" ;;
     system) flag="--system" ;;
-    auto|*) flag="" ;;
+    auto | *) flag="" ;;
   esac
 
   git config $flag --get "$key" 2>/dev/null || true
@@ -179,11 +179,11 @@ cfg_get_all() {
     system)
       git config --system --get-all "$key" 2>/dev/null || true
       ;;
-    auto|*)
+    auto | *)
       # Merge all levels and deduplicate while preserving order
       # Precedence: local > .wtrconfig > global > system
       {
-        git config --local  --get-all "$key" 2>/dev/null || true
+        git config --local --get-all "$key" 2>/dev/null || true
         if [ -n "$file_key" ]; then
           cfg_get_all_file "$file_key"
         fi
@@ -247,7 +247,7 @@ cfg_bool() {
   done
 
   case "$default" in
-    [tT][rR][uU][eE]|[yY][eE][sS]|1|[oO][nN]) return 0 ;;
+    [tT][rR][uU][eE] | [yY][eE][sS] | 1 | [oO][nN]) return 0 ;;
   esac
   return 1
 }
@@ -257,9 +257,9 @@ cfg_bool() {
 # Returns: --local, --global, or --system
 _cfg_scope_flag() {
   case "${1:-local}" in
-    --global|global) echo "--global" ;;
-    --system|system) echo "--system" ;;
-    *)               echo "--local" ;;
+    --global | global) echo "--global" ;;
+    --system | system) echo "--system" ;;
+    *) echo "--local" ;;
   esac
 }
 
@@ -326,7 +326,7 @@ _cfg_list_parse_entries() {
       value=""
     fi
     _cfg_list_add_entry "$origin" "$key" "$value"
-  done <<< "$entries"
+  done <<<"$entries"
 }
 
 # Format cfg_list output with alignment.

@@ -86,10 +86,10 @@ _pr_head_repo_url() {
   [ -z "$head_repo" ] && return 1
 
   case "$head_owner" in
-    "<no value>"|"null") return 1 ;;
+    "<no value>" | "null") return 1 ;;
   esac
   case "$head_repo" in
-    "<no value>"|"null") return 1 ;;
+    "<no value>" | "null") return 1 ;;
   esac
 
   local host_url="$pr_url"
@@ -142,7 +142,7 @@ _pr_repo_url_for_gh_protocol() {
   local repo_url="$1"
 
   case "$repo_url" in
-    http://*|https://*) ;;
+    http://* | https://*) ;;
     *)
       printf "%s" "$repo_url"
       return 0

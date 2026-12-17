@@ -9,7 +9,7 @@ cmd_run() {
   # Parse arguments
   while [ $# -gt 0 ]; do
     case "$1" in
-      -h|--help)
+      -h | --help)
         show_command_help
         ;;
       --)
@@ -23,7 +23,7 @@ cmd_run() {
         ;;
       -*)
         if [ -n "$identifier" ]; then
-          run_args=("$@")  # Flag-like args are part of the command
+          run_args=("$@") # Flag-like args are part of the command
           break
         fi
         log_error "Unknown flag: $1"
@@ -34,7 +34,7 @@ cmd_run() {
           identifier="$1"
           shift
         else
-          run_args=("$@")  # Capture all remaining args as the command
+          run_args=("$@") # Capture all remaining args as the command
           break
         fi
         ;;

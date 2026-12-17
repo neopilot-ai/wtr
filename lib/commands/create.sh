@@ -89,11 +89,11 @@ _post_create_next_steps() {
     local resolve_result
     if resolve_result=$(resolve_target "$folder_name" "$repo_root" "$base_dir" "$prefix" 2>/dev/null); then
       unpack_target "$resolve_result"
-    
+
       if [ "$_ctx_is_main" = "1" ]; then
         # Collision: folder name matches current branch, use branch name instead
         next_steps_id="$branch_name"
-      elif [ "$_ctx_worktree_path" != "$worktree_path" ] || \
+      elif [ "$_ctx_worktree_path" != "$worktree_path" ] ||
         _worktree_branch_matches_elsewhere "$folder_name" "$worktree_path" "$repo_root"; then
         # A previous worktree may own this folder/branch alias. Use the
         # registered path so the suggestion always selects the new checkout.

@@ -84,7 +84,7 @@ EOF
       fish_path="$(_completion_fish_path)" || return 1
       cat "$fish_path"
       ;;
-    ""|--help|-h)
+    "" | --help | -h)
       echo "Generate shell completions for git wtr"
       echo ""
       echo "Usage: git wtr completion <shell>"

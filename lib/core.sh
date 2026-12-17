@@ -43,7 +43,7 @@ canonicalize_path() {
   # Unset CDPATH to prevent unexpected directory changes
   # Suppress stderr to hide errors for non-existent directories
   # Use subshell to avoid changing current working directory
-  ( unset CDPATH && cd -P -- "$path" 2>/dev/null && pwd -P )
+  (unset CDPATH && cd -P -- "$path" 2>/dev/null && pwd -P)
 }
 
 # Canonicalize an existing directory and assign it to a caller-local variable.
@@ -52,7 +52,7 @@ _canonicalize_path_into() {
   local variable_name="$1" path="$2" canonical
 
   case "$variable_name" in
-    dir_canonical|active_worktree_canonical|active_worktree_path) ;;
+    dir_canonical | active_worktree_canonical | active_worktree_path) ;;
     *) return 1 ;;
   esac
 
@@ -119,7 +119,7 @@ _canonicalize_path_with_missing() {
     esac
 
     case "$part" in
-      ""|.) continue ;;
+      "" | .) continue ;;
       ..)
         current="${current%/*}"
         [ -n "$current" ] || current="/"
@@ -529,8 +529,8 @@ resolve_target() {
             if [ -n "$worktree_path" ]; then
               local canonical_worktree_path
               canonical_worktree_path=$(canonicalize_path "$worktree_path" || printf "%s" "$worktree_path")
-              if [ "$worktree_path" = "$target_path" ] || \
-                 [ "$canonical_worktree_path" = "$target_path_canonical" ]; then
+              if [ "$worktree_path" = "$target_path" ] ||
+                [ "$canonical_worktree_path" = "$target_path_canonical" ]; then
                 _print_resolved_target "$path_is_main" "$worktree_path" "$worktree_branch"
                 return 0
               fi
@@ -556,8 +556,8 @@ EOF
       if [ -n "$worktree_path" ]; then
         local canonical_worktree_path
         canonical_worktree_path=$(canonicalize_path "$worktree_path" || printf "%s" "$worktree_path")
-        if [ "$worktree_path" = "$target_path" ] || \
-           [ "$canonical_worktree_path" = "$target_path_canonical" ]; then
+        if [ "$worktree_path" = "$target_path" ] ||
+          [ "$canonical_worktree_path" = "$target_path_canonical" ]; then
           _print_resolved_target "$path_is_main" "$worktree_path" "$worktree_branch"
           return 0
         fi
@@ -647,7 +647,7 @@ EOF
 unpack_target() {
   local escaped_path escaped_branch
   local IFS=$'\t'
-  read -r _ctx_is_main escaped_path escaped_branch <<< "$1"
+  read -r _ctx_is_main escaped_path escaped_branch <<<"$1"
   _ctx_worktree_path=$(_tsv_unescape_field "$escaped_path")
   _ctx_branch=$(_tsv_unescape_field "$escaped_branch")
 }
@@ -1008,9 +1008,9 @@ create_worktree() {
   # from overriding the -b flag when from_ref matches a remote branch name.
   # Try the ref as-is first, then with the selected remote prefix for remote-only refs.
   local resolved_ref
-  resolved_ref=$(git rev-parse --verify "${from_ref}^{commit}" 2>/dev/null) \
-    || resolved_ref=$(git rev-parse --verify "$remote/${from_ref}^{commit}" 2>/dev/null) \
-    || resolved_ref="$from_ref"
+  resolved_ref=$(git rev-parse --verify "${from_ref}^{commit}" 2>/dev/null) ||
+    resolved_ref=$(git rev-parse --verify "$remote/${from_ref}^{commit}" 2>/dev/null) ||
+    resolved_ref="$from_ref"
 
   case "$track_mode" in
     remote)
@@ -1051,7 +1051,7 @@ create_worktree() {
       return 1
       ;;
 
-    auto|*)
+    auto | *)
       if [ "$_wt_remote_exists" -eq 1 ] && [ "$_wt_local_exists" -eq 0 ]; then
         _worktree_add_tracked "$worktree_path" "$branch_name" "$remote" "$add_source" "${force_args[@]}" && return 0
       elif [ "$_wt_local_exists" -eq 1 ]; then

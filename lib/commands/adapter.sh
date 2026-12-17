@@ -20,7 +20,7 @@ _print_adapter_list() {
     listed="$listed$adapter_name "
     notes=""
     case "$subdir:$adapter_name" in
-      editor:atom|ai:continue) notes="Legacy compatibility" ;;
+      editor:atom | ai:continue) notes="Legacy compatibility" ;;
     esac
     "$load_func" "$line"
     if $can_func 2>/dev/null; then

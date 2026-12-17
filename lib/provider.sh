@@ -55,9 +55,9 @@ detect_provider() {
   hostname=$(extract_hostname "$remote_url") || return 1
 
   case "$hostname" in
-    github.com)  printf "github" ;;
-    gitlab.com)  printf "gitlab" ;;
-    *)           return 1 ;;
+    github.com) printf "github" ;;
+    gitlab.com) printf "gitlab" ;;
+    *) return 1 ;;
   esac
 }
 
@@ -113,7 +113,7 @@ normalize_target_ref() {
       remote_ref="${target_ref#refs/remotes/}"
       printf "%s" "${remote_ref#*/}"
       ;;
-    origin/*|upstream/*)
+    origin/* | upstream/*)
       printf "%s" "${target_ref#*/}"
       ;;
     *)
@@ -180,7 +180,7 @@ check_branch_pr_state() {
   local normalized_target_ref
 
   case "$pr_state" in
-    merged|closed) ;;
+    merged | closed) ;;
     *) return 1 ;;
   esac
 

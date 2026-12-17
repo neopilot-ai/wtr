@@ -515,8 +515,8 @@ cmd_help() {
 
   # Map aliases to canonical names
   case "$command" in
-    ls)       command="list" ;;
-    rename)   command="mv" ;;
+    ls) command="list" ;;
+    rename) command="mv" ;;
     adapters) command="adapter" ;;
   esac
 
