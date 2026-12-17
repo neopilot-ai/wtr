@@ -11,8 +11,7 @@ set -euo pipefail
 #   scripts/ci-tests.sh run-group <group-name>
 #   scripts/ci-tests.sh measure
 
-ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-COSTS_FILE="$ROOT_DIR/scripts/ci-test-costs.tsv"
+ROOT_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 BATS_JOBS_DEFAULT=8
 
 usage() {
