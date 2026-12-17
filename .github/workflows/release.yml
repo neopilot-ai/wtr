@@ -37,3 +37,33 @@ jobs:
           gh release create "$TAG_NAME" \
             --title "$TAG_NAME" \
             --generate-notes
+
+  homebrew:
+    name: Bump Homebrew formula
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Update formula in neopilot-ai/homebrew-tap
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          TAG_NAME: ${{ github.event.release.tag_name || inputs.tag-name || github.ref_name }}
+        run: |
+          set -euo pipefail
+          TARBALL_URL="https://github.com/neopilot-ai/wtr/archive/refs/tags/${TAG_NAME}.tar.gz"
+          SHA=$(curl -fsSL "$TARBALL_URL" | sha256sum | awk '{print $1}')
+          API="repos/neopilot-ai/homebrew-tap/contents/Formula/git-wtr.rb"
+          BLOB_SHA=$(gh api "$API" --jq '.sha')
+          gh api "$API" --jq '.content' | base64 -d > git-wtr.rb
+          sed -i -E \
+            -e "s|archive/refs/tags/v[0-9.]+\.tar\.gz|archive/refs/tags/${TAG_NAME}.tar.gz|" \
+            -e "s|sha256 \"[0-9a-f]{64}\"|sha256 \"${SHA}\"|" \
+            git-wtr.rb
+          grep -q "${TAG_NAME}.tar.gz" git-wtr.rb
+          grep -q "\"${SHA}\"" git-wtr.rb
+          CONTENT=$(base64 -w0 git-wtr.rb)
+          gh api -X PUT "$API" \
+            -f message="git-wtr ${TAG_NAME#v}" \
+            -f content="$CONTENT" \
+            -f sha="$BLOB_SHA" \
+            -f branch=main \
+            --jq '.commit.sha'
