@@ -129,7 +129,10 @@ main() {
       ;;
     *)
       log_error "Unknown command: $cmd"
-      echo "Use 'git wtr help' for available commands"
+      if print_suggestions "command" "$cmd" new pr rm mv rename go run editor ai copy ls list clean doctor adapter config completion init trust version help cd; then
+        echo "" >&2
+      fi
+      log_info "Run 'git wtr help' for available commands"
       exit 1
       ;;
   esac

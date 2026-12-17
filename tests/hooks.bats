@@ -5,12 +5,12 @@ load test_helper
 
 setup() {
   setup_integration_repo
-  export XDG_CONFIG_HOME="$BATS_TMPDIR/wtr-hooks-config-$$"
+  export XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config"
+  mkdir -p "$XDG_CONFIG_HOME"
   source_wtr_libs
 }
 
 teardown() {
-  rm -rf "$XDG_CONFIG_HOME"
   teardown_integration_repo
 }
 
@@ -473,4 +473,42 @@ EOF
   birth_fraction=987654321
   second=$(_hooks_repo_identity "$TEST_REPO")
   [ "$first" != "$second" ]
+}
+
+@test "_sha256_stdin returns sha256 hex digest" {
+  command -v shasum >/dev/null 2>&1 || skip "shasum not available"
+  local digest expected
+  expected=$(printf '%s\n' "hello" | shasum -a 256 | awk '{print $1}')
+  digest=$(printf '%s\n' "hello" | _sha256_stdin)
+  [ "$digest" = "$expected" ]
+}
+
+@test "_sha256_stdin falls back to sha256sum when shasum is missing" {
+  command -v shasum >/dev/null 2>&1 || skip "shasum not available"
+  local shasum_path bindir digest expected
+  shasum_path=$(command -v shasum)
+  bindir="$BATS_TEST_TMPDIR/bin"
+  mkdir -p "$bindir"
+  ln -s "$(command -v awk)" "$bindir/awk"
+  ln -s "$(command -v bash)" "$bindir/bash"
+  ln -s "$(command -v env)" "$bindir/env"
+  cat >"$bindir/sha256sum" <<SCRIPT
+#!/usr/bin/env bash
+"$shasum_path" -a 256 "\$@"
+SCRIPT
+  chmod +x "$bindir/sha256sum"
+
+  expected=$(printf '%s\n' "hello" | "$shasum_path" -a 256 | awk '{print $1}')
+  digest=$(PATH="$bindir" bash -c 'source "'"$PROJECT_ROOT"'/lib/hooks.sh"; printf "%s\n" "hello" | _sha256_stdin')
+  [ "$digest" = "$expected" ]
+}
+
+@test "_sha256_stdin fails when no hash tool is available" {
+  local bindir
+  bindir="$BATS_TEST_TMPDIR/emptybin"
+  mkdir -p "$bindir"
+  ln -s "$(command -v awk)" "$bindir/awk"
+  ln -s "$(command -v bash)" "$bindir/bash"
+  run env PATH="$bindir" bash -c 'source "'"$PROJECT_ROOT"'/lib/hooks.sh"; printf "%s\n" "hello" | _sha256_stdin'
+  [ "$status" -ne 0 ]
 }

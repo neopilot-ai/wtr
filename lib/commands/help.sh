@@ -163,16 +163,19 @@ _help_run() {
   cat <<'EOF'
 git wtr run - Execute command in worktree
 
-Usage: git wtr run <branch> <command...>
+Usage: git wtr run <branch> [--] <command...>
 
 Runs the specified command in the worktree directory. The command and all
 its arguments are executed with the worktree as the working directory.
+
+Use -- when the command starts with options to avoid ambiguity.
 
 Special:
   Use '1' to run in the main repo root: git wtr run 1 <command>
 
 Examples:
   git wtr run my-feature npm test               # Run tests
+  git wtr run my-feature -- npm test -v         # Pass flags to the command
   git wtr run my-feature git status             # Check git status
   git wtr run my-feature npm run dev            # Start dev server
   git wtr run 1 npm run build                   # Build in main repo
@@ -605,13 +608,13 @@ CORE COMMANDS (daily workflow):
          Print worktree path (tip: use 'wtr cd <branch>' with shell integration)
          Special: use '1' for repo root
 
-  run <branch> <command...>
-         Execute command in worktree directory
+  run <branch> [--] <command...>
+         Execute command in worktree directory (use -- before flag-like commands)
          Special: use '1' to run in repo root
 
          Examples:
            git wtr run feature npm test
-           git wtr run feature-auth git status
+           git wtr run feature -- npm test -v
            git wtr run 1 npm run build
 
   list [--porcelain]
