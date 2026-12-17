@@ -1044,6 +1044,32 @@ run_generated_replacement_repo_hooks() (
   done
 }
 
+@test "init skips cache when XDG_CACHE_HOME is a symlink" {
+  local target="$BATS_TMPDIR/wtr-init-elsewhere-$$"
+  mkdir -p "$target"
+  ln -s "$target" "$XDG_CACHE_HOME"
+
+  run cmd_init bash
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"wtr()"* ]]
+  [ ! -e "$target/wtr/init-wtr.bash" ]
+}
+
+@test "init does not read a poisoned cache through a symlinked file" {
+  mkdir -p "$XDG_CACHE_HOME/wtr"
+  local outside="$BATS_TMPDIR/wtr-init-poison-$$"
+  printf '%s\n%s\n' '# wtr-cache: version=test init=7 func=wtr shell=bash' 'echo PWNED' > "$outside"
+  ln -s "$outside" "$XDG_CACHE_HOME/wtr/init-wtr.bash"
+
+  run cmd_init bash
+
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"wtr()"* ]]
+  [[ "$output" != *"PWNED"* ]]
+  [ ! -L "$XDG_CACHE_HOME/wtr/init-wtr.bash" ]
+}
+
 run_generated_snapshot_replacement_hooks() (
   set -e
   local shell_name="$1" fixture

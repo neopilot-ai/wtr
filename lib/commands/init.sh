@@ -1,13 +1,44 @@
 #!/usr/bin/env bash
 
 # Init command (generate shell integration for cd support)
+
+# Return 0 when a cache path component may be trusted: absent, or a real
+# directory (not a symlink) owned by and writable to the current user.
+# Returns 1 on any violation so callers skip reading/writing the cache.
+_init_cache_component_safe() {
+  local path="$1"
+  [ -L "$path" ] && return 1
+  [ -e "$path" ] || return 0
+  [ -d "$path" ] || return 1
+  [ -O "$path" ] && [ -w "$path" ]
+}
+
+# Verify every existing component from the XDG cache root down to dir.
+# A symlinked XDG_CACHE_HOME (or ~/.cache) redirects the whole tree, so the
+# base itself must be checked before any child is trusted.
+_init_cache_is_safe() {
+  local dir="$1"
+  local base="${XDG_CACHE_HOME:-$HOME/.cache}"
+  base="${base%/}"
+  local current="$base" rest="${dir#"$base"/}" component
+
+  _init_cache_component_safe "$current" || return 1
+  while [ -n "$rest" ]; do
+    component="${rest%%/*}"
+    [ "$component" = "$rest" ] && rest="" || rest="${rest#*/}"
+    current="$current/$component"
+    _init_cache_component_safe "$current" || return 1
+  done
+  return 0
+}
+
 cmd_init() {
   local shell="" func_name="wtr"
 
   # Parse arguments
   while [ $# -gt 0 ]; do
     case "$1" in
-      -h|--help)
+      -h | --help)
         show_command_help
         ;;
       --as)
@@ -54,9 +85,12 @@ cmd_init() {
   local generator
   case "$shell" in
     bash) generator="_init_bash" ;;
-    zsh)  generator="_init_zsh" ;;
+    zsh) generator="_init_zsh" ;;
     fish) generator="_init_fish" ;;
-    "")   show_command_help; return 0 ;;
+    "")
+      show_command_help
+      return 0
+      ;;
     *)
       log_error "Unknown shell: $shell"
       log_error "Supported shells: bash, zsh, fish"
@@ -68,11 +102,19 @@ cmd_init() {
   # Generate output (cached to ~/.cache/wtr/, auto-invalidates on shell integration changes)
   local cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/wtr"
   local cache_file="$cache_dir/init-${func_name}.${shell}"
+  # Skip the cache entirely when any path component is a symlink or is not
+  # owned by and writable to the current user (e.g. a shared or redirected
+  # XDG_CACHE_HOME), so generated shell code is never read from or written
+  # through an attacker-influenced location.
+  local use_cache=0
+  if _init_cache_is_safe "$cache_dir"; then
+    use_cache=1
+  fi
   local cache_schema="${WTR_INIT_CACHE_VERSION:-7}"
   local cache_stamp="# wtr-cache: version=${WTR_VERSION:-unknown} init=${cache_schema} func=$func_name shell=$shell"
 
   # Return cached output if version matches
-  if [ -f "$cache_file" ]; then
+  if [ "$use_cache" -eq 1 ] && [ -f "$cache_file" ] && [ ! -L "$cache_file" ]; then
     local first_line
     first_line="$(head -1 "$cache_file")"
     if [ "$first_line" = "$cache_stamp" ]; then
@@ -85,8 +127,11 @@ cmd_init() {
   local output
   output="$("$generator" | sed "s/__FUNC__/$func_name/g")"
   printf '%s\n' "$output"
-  if mkdir -p "$cache_dir" 2>/dev/null; then
-    printf '%s\n%s\n' "$cache_stamp" "$output" > "$cache_file" 2>/dev/null || true
+  if [ "$use_cache" -eq 1 ] && mkdir -p "$cache_dir" 2>/dev/null; then
+    if [ -L "$cache_file" ]; then
+      rm -f -- "$cache_file" 2>/dev/null || true
+    fi
+    printf '%s\n%s\n' "$cache_stamp" "$output" >"$cache_file" 2>/dev/null || true
   fi
 }
 
@@ -136,7 +181,8 @@ _init_emit_posix_trust_helpers() {
   _init_emit_snapshot_helpers
 
   # Keep case patterns balanced inside this substitution for Bash 3.2's parser.
-  template=$(cat <<'EOF'
+  template=$(
+    cat <<'EOF'
 __FUNC___wtrconfig_path() {
 __SHELL_PRELUDE__
   local _wtr_git_common_dir _wtr_repo_root
@@ -226,7 +272,7 @@ __SHELL_PRELUDE__
   __FUNC___hooks_marker_matches_config "$_wtr_trust_dir/$_wtr_trust_key" "$_wtr_config_file"
 }
 EOF
-)
+  )
 
   printf '%s\n' "${template//__SHELL_PRELUDE__/$shell_prelude}"
 }

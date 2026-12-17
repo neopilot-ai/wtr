@@ -15,7 +15,7 @@ _ui_should_color() {
   [ -n "${NO_COLOR:-}" ] && return 1
   case "${WTR_COLOR:-auto}" in
     always) return 0 ;;
-    never)  return 1 ;;
+    never) return 1 ;;
   esac
   [ -t "$1" ]
 }
@@ -64,7 +64,7 @@ _ui_apply_color_config() {
   [ -z "$color_mode" ] && return 0
   case "$color_mode" in
     always) _ui_enable_color ;;
-    never)  _ui_disable_color ;;
+    never) _ui_disable_color ;;
   esac
 }
 
@@ -114,10 +114,10 @@ prompt_yes_no() {
   read -r reply
 
   case "$reply" in
-    [yY]|[yY][eE][sS])
+    [yY] | [yY][eE][sS])
       return 0
       ;;
-    [nN]|[nN][oO])
+    [nN] | [nN][oO])
       return 1
       ;;
     "")
@@ -134,7 +134,7 @@ prompt_yes_no() {
 # If variable_name provided, sets it, otherwise echoes result
 prompt_input() {
   local question="$1"
-  local var_name="$2"
+  local var_name="${2:-}"
 
   log_question "$question "
   read -r input

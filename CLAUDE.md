@@ -150,7 +150,7 @@ Update `WTR_VERSION` in `bin/git-wtr`.
 
 ## Critical Gotcha: `set -e`
 
-`bin/git-wtr` runs with `set -e`. Any unguarded non-zero return silently exits the entire script. When calling functions that may `return 1`, guard with `|| true`:
+`bin/git-wtr` runs with `set -eEu` and `pipefail`. Any unguarded non-zero return silently exits the entire script, and unguarded unset-variable references abort with an error. When calling functions that may `return 1`, guard with `|| true`:
 
 ```bash
 result=$(my_func) || true           # Prevents silent exit
