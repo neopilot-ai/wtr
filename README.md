@@ -3,9 +3,9 @@
 > **Modern Git Worktree Orchestration for Parallel Development**
 
 [![GitHub Stars](https://img.shields.io/github/stars/neopilot-ai/wtr?style=flat-square&logo=github&label=Stars)](https://github.com/neopilot-ai/wtr/stargazers)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE.txt)
 [![Bash](https://img.shields.io/badge/Bash-3.2%2B-green.svg?style=flat-square&logo=gnu-bash&logoColor=white)](https://www.gnu.org/software/bash/)
-[![Git](https://img.shields.io/badge/Git-2.5%2B-orange.svg?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/)
+[![Git](https://img.shields.io/badge/Git-2.17%2B-orange.svg?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=flat-square)](#platform-support)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
 
@@ -16,6 +16,7 @@
 - [🚀 Overview](#-overview)
 - [🏆 Why Teams Adopt wtr](#-why-teams-adopt-wtr)
 - [📸 Demo](#-demo)
+- [🧠 What Are Git Worktrees?](#-what-are-git-worktrees-quick-explanation)
 - [⚡ Quick Start](#-quick-start)
 - [🏃 Daily Workflow](#-daily-workflow)
 - [✨ Why wtr?](#-why-wtr)
@@ -24,7 +25,10 @@
 - [🧩 Commands Overview](#-commands-overview)
 - [⚙️ Configuration](#️-configuration)
 - [🖥️ Platform Support](#️-platform-support)
+- [🤖 AI & Agent Integration](#-ai--agent-integration)
+- [🧠 Advanced Workflows](#-advanced-workflows)
 - [🤝 Contributing](#-contributing)
+- [📄 License](#-license)
 
 ## 🚀 Overview
 
@@ -48,7 +52,7 @@ Engineering teams use `wtr` to eliminate the "branch switching tax" and enable h
 
 1. **Zero-Stash Workflow**: Stop stashing half-finished work. Just spin up a new worktree and keep your context.
 2. **Instant PR Reviews**: Review a teammate's PR in a dedicated directory without touching your active workspace.
-3. **AI-Ready Infrastructure**: The first tool designed to coordinate multiple AI agents working on different branches simultaneously.
+3. **AI-Ready Infrastructure**: Built to coordinate multiple AI agents working on different branches simultaneously.
 4. **Onboarding in Seconds**: Automate environment setup (env files, npm install, etc.) for every new branch worktree.
 5. **Clean Repos**: Automated cleanup of merged branches and stale worktrees keeps your development machine tidy.
 
@@ -56,9 +60,9 @@ Engineering teams use `wtr` to eliminate the "branch switching tax" and enable h
 
 ## 📸 Demo
 
-[![wtr Demo](https://img.shields.io/badge/Demo-Watch_CLI_in_Action-blueviolet?style=for-the-badge&logo=asciinema)](https://github.com/neopilot-ai/wtr)
+[![wtr Demo](https://img.shields.io/badge/Demo-Try_the_Quick_Start-blueviolet?style=for-the-badge&logo=asciinema)](#-quick-start)
 
-> **Note:** We are currently recording a high-quality terminal GIF. In the meantime, you can explore the [Quick Start](#-quick-start) to see it for yourself!
+> **Note:** A recorded demo is not available yet. The [Quick Start](#-quick-start) below gets you from clone to your first worktree in under a minute.
 
 ---
 
@@ -97,6 +101,11 @@ Git worktrees exist — but the CLI is verbose, manual, and error-prone.
 ---
 
 ## ⚡ Quick Start
+
+### Prerequisites
+
+- **Git 2.17+** (2.22+ recommended for the smoothest experience)
+- **Bash 3.2+** (the macOS system Bash works)
 
 ### Installation
 
@@ -159,14 +168,6 @@ git wtr run my-feature npm test
 # Cleanup
 git wtr rm my-feature
 git wtr clean --merged
-
-# 🎭 Advanced: Using Presets
-# Define a "frontend" setup once, use it everywhere
-git wtr config set wtr.preset.frontend.copy.include "**/.env.local"
-git wtr config set wtr.preset.frontend.hooks.postCreate "npm install"
-
-# Spin up a full environment in one command
-git wtr new feature-login --preset frontend --editor
 ```
 
 ---
@@ -286,11 +287,16 @@ git wtr config add wtr.hook.postCreate "npm install"
     postCreate = npm install
 ```
 
-Precedence:
+Precedence (highest to lowest):
 
-1. Local repo config
-2. `.wtrconfig`
-3. Global git config
+1. Local repo config (`git config --local`)
+2. `.wtrconfig` (team defaults, committed to the repo)
+3. Global git config (`~/.gitconfig`)
+4. System git config (`/etc/gitconfig`)
+5. Environment variables (e.g. `WTR_EDITOR_DEFAULT`, `WTR_WORKTREES_DIR`)
+6. Built-in defaults
+
+See [Configuration](docs/configuration.md) for the full key and environment-variable reference.
 
 ---
 
@@ -304,60 +310,27 @@ Precedence:
 
 ---
 
-## 🤖 AI Integration with MCP
+## 🤖 AI & Agent Integration
 
-**wtr** includes a **Model Context Protocol (MCP) server** that enables AI assistants to autonomously manage git worktrees.
+**wtr** ships adapters for popular AI coding tools, so an agent can start directly inside a worktree:
 
-### Supported AI Assistants
-
-- ✅ **Claude** (via Claude Desktop or API)
-- ✅ **Cursor** (AI-powered IDE)
-- ✅ **ChatGPT** (via custom integrations)
-- ✅ **Custom Applications** (Node.js, Python, etc.)
-
-### Quick Setup
-
-**Claude Desktop**:
 ```bash
-# Install MCP server
-cd mcp && npm install && npm run build
-
-# Add to Claude config: ~/Library/Application\ Support/Claude/claude_desktop_config.json
-{
-  "mcpServers": {
-    "wtr": {
-      "command": "node",
-      "args": ["/path/to/wtr/mcp/dist/index.js"]
-    }
-  }
-}
-
-# Restart Claude, then try:
-# "Create a feature branch and run tests"
+git wtr ai my-feature                 # Uses wtr.ai.default
+git wtr ai my-feature --ai claude     # Override per invocation
+git wtr new my-feature --ai           # Create and launch in one step
 ```
 
-**Cursor**:
-```json
-// Settings → MCP Servers
-{
-  "wtr": {
-    "type": "stdio",
-    "command": "node",
-    "args": ["/path/to/wtr/mcp/dist/index.js"]
-  }
-}
-```
+Supported tools include Claude, Cursor, Codex, Gemini, Copilot, Aider, Auggie, OpenCode, Continue, and Antigravity — see `git wtr adapter` for the full list, or `WTR_AI_CMD`/`wtr.ai.default` to plug in a custom command.
 
-### Example: AI-Driven Workflow
+### For coding agents
 
-```
-You: "Create a worktree for PR #42 and run its tests"
+Shell-capable agents (Devin, Claude Code, Codex, etc.) can drive `git wtr` directly — no MCP server required. `git wtr new <branch> --porcelain` emits a stable `key<TAB>value` record stream (`path`, `branch`, `hook_status`) on stdout with all human output on stderr, so scripts and agents can consume it safely. `--porcelain` implies `--yes` and cannot be combined with `--editor`/`--ai`.
 
-Claude:
-1. [Creates worktree] wtr add pr-42 --track
-2. [Lists worktrees] wtr list
-3. [Runs tests] wtr run pr-42 npm test
-4. [Returns results] ✅ All tests pass!
+```bash
+git wtr list --porcelain                                  # Discover worktrees
+git wtr new agent/task --porcelain --no-hooks --no-copy   # Bare, script-friendly worktree
+git wtr pr 42                                             # Worktree for a GitHub PR (requires gh)
+git wtr run <branch> npm test                             # Run commands inside a worktree
 ```
 
 Learn more: [AI Agent Usage](docs/agent-usage.md) | [Configuration](docs/configuration.md)
