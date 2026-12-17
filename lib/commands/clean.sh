@@ -46,7 +46,7 @@ _clean_should_skip() {
     return 0
   fi
 
-  if [ -z "$branch" ]; then
+  if [ -z "$branch" ] || [ "$branch" = "(detached)" ]; then
     log_warn "Skipping $dir (detached HEAD)"
     return 0
   fi
