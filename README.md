@@ -9,6 +9,7 @@
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=flat-square)](#platform-support)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
 [![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-blue.svg?style=flat-square&logo=github)](https://neopilot-ai.github.io/wtr/)
+[![CI](https://github.com/neopilot-ai/wtr/actions/workflows/lint.yml/badge.svg)](https://github.com/neopilot-ai/wtr/actions/workflows/lint.yml)
 
 ---
 
@@ -116,8 +117,18 @@ cd wtr
 ./install.sh
 ```
 
+**Homebrew:**
+
+```bash
+brew install neopilot-ai/tap/git-wtr
+```
+
 > **Upgrade**: Run `./install.sh --upgrade` to reinstall over the existing version.  
 > **Uninstall**: Run `./install.sh --uninstall` to remove all binaries and config files.
+
+> **Naming**: The canonical invocation is `git wtr` (a git subcommand). The Homebrew formula also installs a bare `wtr` binary and `git wtr init` generates a `wtr` shell function — both of which can collide with other tools named `wtr` (e.g. `abogoyavlensky/wtr`, the Rust `wtr` crate). If `wtr` resolves to the wrong command, use `git wtr` everywhere and pick a custom function name: `eval "$(git wtr init zsh --as gwtr)"`.
+
+**Optional: shell integration** — `git wtr init <bash|zsh|fish>` generates a `wtr cd <branch>` function (and `--cd` support for `new`/`pr`) that changes your current directory. See `git wtr help init` for setup snippets, including the `--as <name>` option to avoid function-name conflicts.
 
 
 <details>

@@ -32,6 +32,16 @@ jobs:
       - name: Verify ShellCheck is available
         run: shellcheck --version
 
+      - name: Install shfmt
+        run: |
+          go install mvdan.cc/sh/v3/cmd/shfmt@v3.11.0
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+
+      - name: Check formatting with shfmt
+        run: |
+          git ls-files -z -- '*.sh' 'bin/wtr' 'bin/git-wtr' 'install.sh' |
+            xargs -0 shfmt -d -i 2 -ci
+
       - name: Run ShellCheck
         run: |
           git ls-files -z -- '*.sh' 'bin/wtr' 'bin/git-wtr' |
