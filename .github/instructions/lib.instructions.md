@@ -8,7 +8,8 @@ applyTo: lib/**/*.sh
 
 - **Maintain backwards compatibility** with existing configs
 - **Quote all paths**: Support spaces in directory names
-- **Use `log_error` / `log_info`** from `lib/ui.sh` for user messages
+- **Use `log_error` / `log_warn` / `log_info`** from `lib/ui.sh` for user messages
+- **Suggestions**: for typo-style UX, reuse `suggest_closest` / `print_suggestions` from `lib/ui.sh` (used by unknown command/flag/config/adapter handling)
 - **Git version fallbacks**: See `get_current_branch()` in `lib/core.sh` (Git 2.22+ `branch --show-current`, falling back to `rev-parse --abbrev-ref HEAD`)
 - **Regenerate completions** after touching `_EDITOR_REGISTRY`, `_AI_REGISTRY`, or `_CFG_KEY_MAP`: `./scripts/generate-completions.sh` (CI runs `--check`)
 

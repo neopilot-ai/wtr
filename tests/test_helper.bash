@@ -27,6 +27,12 @@ setup_integration_repo() {
   # resolved /private/var one, so uncanonicalized paths never compare equal.
   TEST_REPO=$(cd -P "$(mktemp -d)" && pwd)
   TEST_WORKTREES_DIR="${TEST_REPO}-worktrees"
+  export HOME="$TEST_REPO-home"
+  mkdir -p "$HOME"
+  export GIT_CONFIG_GLOBAL="$HOME/.gitconfig"
+  export GIT_CONFIG_SYSTEM=/dev/null
+  export XDG_CONFIG_HOME="$HOME/.config"
+  mkdir -p "$XDG_CONFIG_HOME"
   git -C "$TEST_REPO" init --quiet
   git -C "$TEST_REPO" config user.name "Test User"
   git -C "$TEST_REPO" config user.email "test@example.com"

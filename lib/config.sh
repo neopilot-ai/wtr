@@ -153,6 +153,32 @@ _cfg_is_known_key() {
   return 1
 }
 
+# Print all known wtr.* config keys (one per line)
+_cfg_known_keys() {
+  local pair
+  for pair in "${_CFG_KEY_MAP[@]}"; do
+    printf '%s\n' "${pair%%|*}"
+  done
+}
+
+# Warn on unknown config key and suggest closest matches.
+# Returns 0 if known, 1 if unknown (caller decides whether to continue).
+_cfg_warn_unknown_key() {
+  local key="$1"
+  _cfg_is_known_key "$key" && return 0
+  log_warn "Unknown config key: $key (not a recognized wtr.* key)"
+  local _cands=() _k
+  while IFS= read -r _k; do
+    [ -n "$_k" ] && _cands+=("$_k")
+  done <<KEYS
+$(_cfg_known_keys)
+KEYS
+  if [ ${#_cands[@]} -gt 0 ]; then
+    print_suggestions "config key" "$key" "${_cands[@]}" || true
+  fi
+  return 1
+}
+
 # Get all values for a multi-valued config key
 # Usage: cfg_get_all key [file_key] [scope]
 # file_key: optional key name in .wtrconfig (e.g., "copy.include" for wtr.copy.include)

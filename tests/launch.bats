@@ -5,14 +5,14 @@ load test_helper
 
 setup() {
   setup_integration_repo
-  export XDG_CONFIG_HOME="$BATS_TMPDIR/wtr-launch-config-$$"
-  export GIT_CONFIG_GLOBAL="$BATS_TMPDIR/wtr-launch-global-$$"
+  export XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config"
+  mkdir -p "$XDG_CONFIG_HOME"
+  export GIT_CONFIG_GLOBAL="$BATS_TEST_TMPDIR/global.gitconfig"
+  export GIT_CONFIG_SYSTEM=/dev/null
   source_wtr_commands
 }
 
 teardown() {
-  rm -rf "$XDG_CONFIG_HOME"
-  rm -f "$GIT_CONFIG_GLOBAL"
   teardown_integration_repo
 }
 

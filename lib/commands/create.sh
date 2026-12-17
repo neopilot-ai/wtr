@@ -112,7 +112,8 @@ _post_create_next_steps() {
   echo "Next steps:"
   echo "  git wtr editor $next_steps_id  # Open in editor"
   echo "  git wtr ai $next_steps_id      # Start AI tool"
-  echo "  cd \"\$(git wtr go $next_steps_id)\"  # Navigate to worktree"
+  echo "  wtr cd $next_steps_id          # Navigate (requires: git wtr init)"
+  echo "  cd \"\$(git wtr go $next_steps_id)\"  # Navigate without shell integration"
 }
 
 # Determine the base ref for worktree creation
