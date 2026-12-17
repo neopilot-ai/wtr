@@ -6,16 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and this 
 
 ## [Unreleased]
 
+## [2.11.2] - 2026-12-17
+
 ### Added
 
 - `{repo}` placeholder expansion in `wtr.worktrees.dir` and `WTR_WORKTREES_DIR`, resolving to the main repository's directory name (`{{repo}}` escapes a literal `{repo}`).
 - GitHub Pages documentation site, issue templates, `SECURITY.md`, and `NOTICE`.
+- `init` validates every `~/.cache/wtr` path component (symlink, ownership, writability) before reading or writing the shell-integration cache.
+- Tag-driven release workflow and a pinned `shfmt` formatting check in CI.
+- KhulnaSoft, Ltd production project attribution in README and NOTICE.
 
 ### Changed
 
 - Directory copy patterns resolve once per source with depth-bounded glob matching instead of repeated filesystem scans.
 - `clean` recovers locked worktree entries whose directories no longer exist, and verifies checkout identity before PR/MR cleanup.
 - README rewritten to match the actual CLI surface; badges for CI, docs, license, and platforms; full table of contents.
+- `bin/git-wtr` now runs with `set -u` and `pipefail` in addition to `set -eE`; all shell scripts are `shfmt`-formatted.
 
 ### Fixed
 
@@ -23,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com), and this 
 - Branch names that look like Git options (leading dashes) are rejected before reaching `git worktree add`.
 - `resolve_base_dir` honors `.gitignore` regex/glob rules via `git check-ignore` instead of string matching.
 - The integration test helper now canonicalizes its temporary repository path. On macOS `mktemp -d` returns a `/var` path while git records the resolved `/private/var` one, so `cmd_clean --merged uses nested registered worktree path` compared two spellings of the same directory and failed locally while passing in CI.
+- `prompt_input` no longer reads an unset optional second argument (exposed by `set -u`).
 
 ## [2.11.1] - 2026-09-14
 
