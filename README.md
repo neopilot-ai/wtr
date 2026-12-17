@@ -8,6 +8,7 @@
 [![Git](https://img.shields.io/badge/Git-2.17%2B-orange.svg?style=flat-square&logo=git&logoColor=white)](https://git-scm.com/)
 [![Platform](https://img.shields.io/badge/Platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey.svg?style=flat-square)](#platform-support)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](CONTRIBUTING.md)
+[![Docs](https://img.shields.io/badge/Docs-GitHub_Pages-blue.svg?style=flat-square&logo=github)](https://neopilot-ai.github.io/wtr/)
 
 ---
 
