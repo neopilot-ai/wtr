@@ -1,5 +1,10 @@
 git wtr
-Copyright (c) 2026 NeoPilot
+Copyright (c) 2026 NeoPilot / KhulnaSoft, Ltd
 
 This product includes software developed by NeoPilot and is licensed
 under the Apache License, Version 2.0 (see LICENSE.txt).
+
+Citation:
+  wtr — Modern Git Worktree Orchestration for Parallel Development.
+  A Production Government KhulnaSoft, Ltd Open Source Project.
+  https://github.com/neopilot-ai/wtr

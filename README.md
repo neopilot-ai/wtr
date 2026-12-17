@@ -1,6 +1,8 @@
 # wtr
 
 > **Modern Git Worktree Orchestration for Parallel Development**
+>
+> A Production Government **KhulnaSoft, Ltd** Open Source Project
 
 [![GitHub Stars](https://img.shields.io/github/stars/neopilot-ai/wtr?style=flat-square&logo=github&label=Stars)](https://github.com/neopilot-ai/wtr/stargazers)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=flat-square)](LICENSE.txt)
