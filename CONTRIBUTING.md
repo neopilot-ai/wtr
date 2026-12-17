@@ -6,6 +6,8 @@ Thank you for considering contributing to `git wtr`! This document provides guid
 
 ### Reporting Issues
 
+Please use the [bug report](.github/ISSUE_TEMPLATE/bug_report.md) or [feature request](.github/ISSUE_TEMPLATE/feature_request.md) templates. For security vulnerabilities, see [SECURITY.md](SECURITY.md) — do **not** open a public issue.
+
 Before creating an issue, please:
 
 1. **Search existing issues** to avoid duplicates
