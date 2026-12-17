@@ -3,6 +3,8 @@
 
 load test_helper
 
+bats_require_minimum_version 1.5.0
+
 setup() {
   setup_integration_repo
   export XDG_CONFIG_HOME="$BATS_TMPDIR/wtr-create-config-$$"
@@ -27,7 +29,7 @@ assert_next_steps_suggestions() {
   [[ "$output" == *"git wtr editor $target"* ]]
   [[ "$output" == *"git wtr ai $target"* ]]
   [[ "$output" == *"git wtr go $target"* ]]
-  run "$PROJECT_ROOT/bin/wtr" go "$target"
+  run --separate-stderr "$PROJECT_ROOT/bin/wtr" go "$target"
   [ "$status" -eq 0 ]
   [ "$output" = "$expected_path" ]
 }
