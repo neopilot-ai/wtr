@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # File copying utilities with pattern matching
+#
+# Only allowlisted files are modified. Exclusions override includes. Merely
+# supporting a file extension never makes a file eligible.
+# Copyright (c) KhulnaSoft, Ltd. All rights reserved.
 
 # --- Context Globals Contract ---
 # merge_copy_patterns() -> _ctx_copy_includes  _ctx_copy_excludes

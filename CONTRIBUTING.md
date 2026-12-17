@@ -47,7 +47,7 @@ wtr/
 │       ├── create.sh   # cmd_create + helpers
 │       ├── remove.sh   # cmd_remove
 │       ├── rename.sh   # cmd_rename
-│       ├── ...         # (16 files total, one per command)
+│       ├── ...         # (18 files total, one per command)
 │       └── help.sh     # cmd_help
 ├── adapters/           # Custom adapter overrides (non-registry)
 │   ├── editor/nano.sh  # nano (custom terminal behavior)

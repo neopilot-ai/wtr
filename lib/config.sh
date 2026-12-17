@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Configuration management via git config and .wtrconfig file
-# Default values are defined where they're used in lib/core.sh
+# Default values are supplied at each cfg_default/cfg_default_trusted_file call site
 #
 # Configuration precedence (highest to lowest):
 # 1. git config --local (.git/config)

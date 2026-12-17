@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# wtr - Convenience wrapper for git-wtr
-# The main binary is bin/git-wtr; this wrapper allows ./bin/wtr for development.
+# wtr - Development wrapper for git-wtr
+# Resolves the wrapper's real location and executes bin/git-wtr for all commands.
 
 # Find this script's real location (resolve symlinks)
 SRC="${BASH_SOURCE[0]}"
