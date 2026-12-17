@@ -87,7 +87,7 @@ log_step() {
 }
 
 log_question() {
-  printf "%s[?]%s %s" "$_UI_BOLD_STDOUT" "$_UI_RESET_STDOUT" "$*"
+  printf "%s[?]%s %s" "$_UI_BOLD_STDOUT" "$_UI_RESET_STDOUT" "$*" >&2
 }
 
 # ── Help and prompts ─────────────────────────────────────────────────────────
