@@ -182,6 +182,9 @@ cmd_doctor() {
     fish) _rc_file="$HOME/.config/fish/config.fish" ;;
     *) _rc_file="" ;;
   esac
+  if [ "$_shell_name" = "fish" ]; then
+    echo "[i] Shell integration: run 'git wtr init fish | source' for setup instructions"
+  fi
   if [ -n "$_rc_file" ] && [ -f "$_rc_file" ] && grep -qE 'git wtr init|wtr/init-' "$_rc_file" 2>/dev/null; then
     echo "[OK] Shell integration: loaded (wtr cd available)"
   elif [ -n "$_rc_file" ]; then

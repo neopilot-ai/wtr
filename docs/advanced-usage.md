@@ -114,8 +114,9 @@ Then run: `sh .wtr-setup.sh`
 Perfect for CI/CD or scripts with non-interactive mode:
 
 ```bash
-# Create worktree without prompts
+# Create worktree without prompts (choose one)
 git wtr new ci-test --yes --no-copy
+# OR: git wtr new ci-test2 --yes --no-copy
 
 # Create with stable machine-readable output (implies --yes)
 git wtr new ci-test --porcelain --no-copy --no-hooks --no-fetch

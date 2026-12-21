@@ -110,10 +110,11 @@ _post_create_next_steps() {
 
   echo ""
   echo "Next steps:"
-  echo "  git wtr editor $next_steps_id  # Open in editor"
-  echo "  git wtr ai $next_steps_id      # Start AI tool"
-  echo "  wtr cd $next_steps_id          # Navigate (requires: git wtr init)"
-  echo "  cd \"\$(git wtr go $next_steps_id)\"  # Navigate without shell integration"
+  local next_steps_id_escaped
+  next_steps_id_escaped=$(printf '%s' "$next_steps_id" | sed 's/"/\\"/g; s/`/\\\\\\`/g')
+  echo "  git wtr editor \"$next_steps_id_escaped\"  # Open in editor"
+  echo "  git wtr ai \"$next_steps_id_escaped\"      # Start AI tool"
+  echo "  cd \"\$(git wtr go \"$next_steps_id_escaped\")\"  # Navigate to worktree"
 }
 
 # Determine the base ref for worktree creation

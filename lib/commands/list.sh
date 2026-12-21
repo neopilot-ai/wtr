@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-
 # List command
 # shellcheck disable=SC2154  # _arg_* set by parse_args, _ctx_* set by resolve_*
 cmd_list() {
@@ -98,38 +97,6 @@ EOF
 $records
 EOF
 
-  if [ -n "$path" ]; then
-    if [ "$is_main" = "1" ]; then
-      main_row="${branch} [main repo]"$'\t'"${status}"$'\t'"${path}"
-    else
-      linked_rows="${linked_rows}${branch}"$'\t'"${status}"$'\t'"${path}"$'\n'
-    fi
-  fi
-
-  # Compute column width from data (cap for readability)
-  local branch_width=6
-  local row_branch row_status row_path
-  if [ -n "$main_row" ]; then
-    IFS=$'\t' read -r row_branch row_status row_path <<ROW
-$main_row
-ROW
-    if [ ${#row_branch} -gt "$branch_width" ]; then
-      branch_width=${#row_branch}
-    fi
-  fi
-  if [ -n "$linked_rows" ]; then
-    while IFS=$'\t' read -r row_branch row_status row_path; do
-      [ -z "$row_branch" ] && continue
-      if [ ${#row_branch} -gt "$branch_width" ]; then
-        branch_width=${#row_branch}
-      fi
-    done <<ROWS
-$linked_rows
-ROWS
-  fi
-  [ "$branch_width" -gt 40 ] && branch_width=40
-
-  echo "Git Worktrees"
   echo ""
   printf "%-${branch_width}s  %-8s %s\n" "BRANCH" "STATUS" "PATH"
   printf "%-${branch_width}s  %-8s %s\n" "------" "------" "----"
@@ -149,5 +116,6 @@ ROW
   fi
 
   echo ""
+
   echo "Tip: Use 'git wtr list --porcelain' for machine-readable output"
 }

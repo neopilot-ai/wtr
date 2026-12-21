@@ -197,6 +197,13 @@ __SHELL_PRELUDE__
   printf '%s/.wtrconfig\n' "$_wtr_repo_root"
 }
 
+__FUNC___wtr_content_hash() {
+  local _wtr_content="$1"
+  printf '%s\n' "$_wtr_content" | shasum -a 256 2>/dev/null | cut -d' ' -f1 ||
+  printf '%s\n' "$_wtr_content" | sha256sum 2>/dev/null | cut -d' ' -f1 ||
+  printf '%s\n' "$_wtr_content" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //'
+}
+
 __FUNC___hooks_current_content_hash() {
 __SHELL_PRELUDE__
   local _wtr_config_file="$1"
@@ -205,7 +212,7 @@ __SHELL_PRELUDE__
     _wtr_hook_defs="$(__FUNC___hooks_read_definitions "$_wtr_config_file")" || return 1
   fi
   [ -n "$_wtr_hook_defs" ] || return 1
-  printf '%s\n' "$_wtr_hook_defs" | shasum -a 256 | cut -d' ' -f1
+  __FUNC___wtr_content_hash "$_wtr_hook_defs"
 }
 
 __FUNC___hooks_repo_root() {
@@ -249,7 +256,7 @@ __SHELL_PRELUDE__
   _wtr_hook_hash="$(__FUNC___hooks_current_content_hash "$_wtr_config_file" "$_wtr_definitions" 2>/dev/null)" || return 1
   _wtr_repo_root="$(__FUNC___hooks_repo_root "$_wtr_config_file" 2>/dev/null)" || return 1
   _wtr_repo_identity="$(__FUNC___hooks_repo_identity "$_wtr_repo_root" 2>/dev/null)" || return 1
-  printf 'v3\n%s\n%s\n%s\n' "$_wtr_repo_root" "$_wtr_repo_identity" "$_wtr_hook_hash" | shasum -a 256 | cut -d' ' -f1
+  printf 'v3\n%s\n%s\n%s\n' "$_wtr_repo_root" "$_wtr_repo_identity" "$_wtr_hook_hash" | __FUNC___wtr_content_hash
 }
 
 __FUNC___hooks_marker_matches_config() {
@@ -299,6 +306,13 @@ function __FUNC___wtrconfig_path
   end
 end
 
+function __FUNC___wtr_content_hash
+  set -l _wtr_content "$argv[1]"
+  printf '%s\n' "$_wtr_content" | shasum -a 256 2>/dev/null | cut -d' ' -f1 ||
+  printf '%s\n' "$_wtr_content" | sha256sum 2>/dev/null | cut -d' ' -f1 ||
+  printf '%s\n' "$_wtr_content" | openssl dgst -sha256 2>/dev/null | sed 's/^.*= //'
+end
+
 function __FUNC___hooks_current_content_hash
   set -l _wtr_config_file "$argv[1]"
   set -l _wtr_hook_defs "$argv[2]"
@@ -306,7 +320,7 @@ function __FUNC___hooks_current_content_hash
     set _wtr_hook_defs (__FUNC___hooks_read_definitions "$_wtr_config_file")
   end
   test -n "$_wtr_hook_defs"; or return 1
-  printf '%s\n' "$_wtr_hook_defs" | shasum -a 256 | cut -d' ' -f1
+  __FUNC___wtr_content_hash "$_wtr_hook_defs"
 end
 
 function __FUNC___hooks_repo_root
@@ -350,7 +364,7 @@ function __FUNC___hooks_current_trust_key
   set -l _wtr_repo_identity (__FUNC___hooks_repo_identity "$_wtr_repo_root" 2>/dev/null | string collect)
   test $pipestatus[1] -eq 0; or return 1
   test -n "$_wtr_repo_identity"; or return 1
-  printf 'v3\n%s\n%s\n%s\n' "$_wtr_repo_root" "$_wtr_repo_identity" "$_wtr_hook_hash" | shasum -a 256 | cut -d' ' -f1
+  printf 'v3\n%s\n%s\n%s\n' "$_wtr_repo_root" "$_wtr_repo_identity" "$_wtr_hook_hash" | __FUNC___wtr_content_hash
 end
 
 function __FUNC___hooks_marker_matches_config

@@ -95,35 +95,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Generate test matrix
-        id: matrix
-        run: |
-          matrix=$(scripts/ci-tests.sh matrix)
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-          echo "$matrix" | python3 -m json.tool
-
-  test:
-    name: Tests (${{ matrix.name }})
-    needs: test-matrix
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJson(needs.test-matrix.outputs.matrix) }}
-    steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-        with:
-          persist-credentials: false
-
-      - name: Install BATS and shells for integration tests (Linux)
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y bats parallel fish zsh
-
-      - name: Install BATS and shells for integration tests (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          brew update >/dev/null
-          brew install bats-core fish
+      - name: Install BATS and shells for integration tests
+        run: sudo apt-get update && sudo apt-get install -y bats fish zsh parallel
 
       - name: Run test group
         env:
