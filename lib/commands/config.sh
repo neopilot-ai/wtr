@@ -88,11 +88,13 @@ cmd_config() {
         log_error "Usage: git wtr config set <key> <value> [--local|--global]"
         exit 1
       fi
-      # Warn on unexpected extra arguments
-      if [ -n "$extra_args" ]; then
-        log_warn "set action: ignoring extra arguments: $extra_args"
-      fi
-      if ! _cfg_is_known_key "$key"; then
+      # Only warn about unknown keys when the key is not already set in Git,
+      # checking all configured values for that key. This preserves suggestions
+      # for unset typos such as "lst" and allows existing dotted Git keys to
+      # continue through the read path.
+      local key_in_git
+      key_in_git=$(git config --get "$key" 2>/dev/null || true)
+      if [ -z "$key_in_git" ] && ! _cfg_is_known_key "$key"; then
         log_warn "Unknown config key: $key (not a recognized wtr.* key)"
       fi
       cfg_set "$key" "$value" "$resolved_scope"
@@ -103,11 +105,13 @@ cmd_config() {
         log_error "Usage: git wtr config add <key> <value> [--local|--global]"
         exit 1
       fi
-      # Warn on unexpected extra arguments
-      if [ -n "$extra_args" ]; then
-        log_warn "add action: ignoring extra arguments: $extra_args"
-      fi
-      if ! _cfg_is_known_key "$key"; then
+      # Only warn about unknown keys when the key is not already set in Git,
+      # checking all configured values for that key. This preserves suggestions
+      # for unset typos such as "lst" and allows existing dotted Git keys to
+      # continue through the read path.
+      local key_in_git
+      key_in_git=$(git config --get "$key" 2>/dev/null || true)
+      if [ -z "$key_in_git" ] && ! _cfg_is_known_key "$key"; then
         log_warn "Unknown config key: $key (not a recognized wtr.* key)"
       fi
       cfg_add "$key" "$value" "$resolved_scope"
@@ -122,7 +126,13 @@ cmd_config() {
       if [ -n "$value" ] || [ -n "$extra_args" ]; then
         log_warn "unset action: ignoring extra arguments: ${value}${value:+ }${extra_args}"
       fi
-      if ! _cfg_is_known_key "$key"; then
+      # Only warn about unknown keys when the key is not already set in Git,
+      # checking all configured values for that key. This preserves suggestions
+      # for unset typos such as "lst" and allows existing dotted Git keys to
+      # continue through the read path.
+      local key_in_git
+      key_in_git=$(git config --get "$key" 2>/dev/null || true)
+      if [ -z "$key_in_git" ] && ! _cfg_is_known_key "$key"; then
         log_warn "Unknown config key: $key (not a recognized wtr.* key)"
       fi
       cfg_unset "$key" "$resolved_scope"

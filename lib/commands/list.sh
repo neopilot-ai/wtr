@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-
 # List command
 # shellcheck disable=SC2154  # _arg_* set by parse_args, _ctx_* set by resolve_*
 cmd_list() {
@@ -100,22 +99,8 @@ EOF
 $records
 EOF
 
-  if [ -n "$path" ]; then
-    if [ "$is_main" = "1" ]; then
-      printf "%-30s %s\n" "$branch [main repo]" "$path"
-    else
-      linked_rows="${linked_rows}${branch}"$'\t'"${path}"$'\n'
-    fi
-  fi
-
-  if [ -n "$linked_rows" ]; then
-    printf "%s" "$linked_rows" | LC_ALL=C sort -t "$(printf '\t')" -k1,1 -k2,2 | while IFS=$'\t' read -r branch path; do
-      [ -z "$path" ] && continue
-      printf "%-30s %s\n" "$branch" "$path"
-    done
-  fi
-
   echo ""
   echo ""
+
   echo "Tip: Use 'git wtr list --porcelain' for machine-readable output"
 }

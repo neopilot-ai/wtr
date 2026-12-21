@@ -94,7 +94,7 @@ jobs:
           persist-credentials: false
 
       - name: Install BATS and shells for integration tests
-        run: sudo apt-get update && sudo apt-get install -y bats fish zsh
+        run: sudo apt-get update && sudo apt-get install -y bats fish zsh parallel
 
       - name: Run tests
         run: bats tests/

@@ -6,7 +6,6 @@ load test_helper
 setup() {
   source "$PROJECT_ROOT/lib/commands/init.sh"
   # Isolate cache to temp dir so tests don't pollute ~/.cache or each other
-  export XDG_CACHE_HOME="$BATS_TMPDIR/wtr-init-cache-$$"
   export WTR_VERSION="test"
 }
 
@@ -1047,7 +1046,13 @@ run_generated_replacement_repo_hooks() (
 @test "init skips cache when XDG_CACHE_HOME is a symlink" {
   local target="$BATS_TMPDIR/wtr-init-elsewhere-$$"
   mkdir -p "$target"
+  export XDG_CACHE_HOME="$BATS_TMPDIR/wtr-cache-symlink-$$"
+  # Ensure XDG_CACHE_HOME is not a directory before creating the symlink
+  [ -d "$XDG_CACHE_HOME" ] && rm -rf "$XDG_CACHE_HOME"
   ln -s "$target" "$XDG_CACHE_HOME"
+
+  # Assert XDG_CACHE_HOME is a symlink before calling cmd_init
+  [ -L "$XDG_CACHE_HOME" ]
 
   run cmd_init bash
 
