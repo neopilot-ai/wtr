@@ -2,7 +2,7 @@
 
 > Advanced workflows and patterns for wtr
 
-[Back to README](../README.md) | [Configuration](configuration.md) | [Troubleshooting](troubleshooting.md)
+[Back to README](../README.md) | [Command Reference](commands.md) | [Configuration](configuration.md) | [Agent Usage](agent-usage.md) | [Troubleshooting](troubleshooting.md)
 
 ---
 
@@ -114,8 +114,12 @@ Then run: `sh .wtr-setup.sh`
 Perfect for CI/CD or scripts with non-interactive mode:
 
 ```bash
-# Create worktree without prompts
+# Create worktree without prompts (choose one)
 git wtr new ci-test --yes --no-copy
+# OR: git wtr new ci-test2 --yes --no-copy
+
+# Create with stable machine-readable output (implies --yes)
+git wtr new ci-test --porcelain --no-copy --no-hooks --no-fetch
 
 # Remove without confirmation
 git wtr rm ci-test --yes --delete-branch
@@ -123,13 +127,16 @@ git wtr rm ci-test --yes --delete-branch
 
 **Flags for automation:**
 
-| Flag              | Description                          |
-| ----------------- | ------------------------------------ |
-| `--yes`           | Skip all confirmation prompts        |
-| `--no-copy`       | Skip file copying (faster)           |
-| `--no-fetch`      | Skip git fetch (use existing refs)   |
-| `--no-hooks`      | Skip post-create hooks               |
-| `--delete-branch` | Delete branch when removing worktree |
+| Flag              | Description                                              |
+| ----------------- | -------------------------------------------------------- |
+| `--yes`           | Skip all confirmation prompts                            |
+| `--no-copy`       | Skip file copying (faster)                               |
+| `--no-fetch`      | Skip git fetch (use existing refs)                       |
+| `--no-hooks`      | Skip post-create hooks                                   |
+| `--porcelain`     | Stable machine-readable output for `new` (implies `--yes`) |
+| `--delete-branch` | Delete branch when removing worktree                     |
+
+For agent-safe lifecycle guidance and output contracts, see [AI Agent Usage](agent-usage.md).
 
 ---
 

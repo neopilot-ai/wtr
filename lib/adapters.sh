@@ -506,6 +506,23 @@ _load_adapter() {
   local cmd_name="$adapter_selector"
   if ! type -P "$cmd_name" >/dev/null 2>&1; then
     log_error "$label '$name' not found"
+    local _adapter_cands=() _ac
+    while IFS= read -r _ac; do
+      _ac=$(printf '%s' "$_ac" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+      [ -n "$_ac" ] && _adapter_cands+=("$_ac")
+    done <<ADAPTERS
+$(printf '%s\n' "$builtin_list" | tr ',' '\n')
+ADAPTERS
+    if [ ${#_adapter_cands[@]} -gt 0 ]; then
+      local _suggest_kind="$label"
+      case "$type" in
+        editor) _suggest_kind="editor" ;;
+        ai) _suggest_kind="AI tool" ;;
+      esac
+      if print_suggestions "$_suggest_kind" "$adapter_selector" "${_adapter_cands[@]}"; then
+        echo "" >&2
+      fi
+    fi
     log_info "Built-in adapters: $builtin_list"
     log_info "Or use any $label command available in your PATH (e.g., $path_hint)"
     return 1

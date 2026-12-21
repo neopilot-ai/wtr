@@ -94,3 +94,35 @@ setup() {
   run parse_args "--from: value" --from
   [ "$status" -eq 1 ]
 }
+
+@test "--flag=value form sets value flag" {
+  parse_args "--from: value" --from=origin/main
+  [ "$_arg_from" = "origin/main" ]
+}
+
+@test "--flag=value form works with other args" {
+  local spec
+  spec="--from: value
+--no-copy
+--editor|-e"
+  parse_args "$spec" --from=main --no-copy -e my-branch
+  [ "$_arg_from" = "main" ]
+  [ "$_arg_no_copy" = "1" ]
+  [ "$_arg_editor" = "1" ]
+  [ "${_pa_positional[0]}" = "my-branch" ]
+}
+
+@test "--flag=value with value containing equals" {
+  parse_args "--from: value" --from=refs/heads/foo=bar
+  [ "$_arg_from" = "refs/heads/foo=bar" ]
+}
+
+@test "--flag=empty rejects empty value for value flag" {
+  run parse_args "--from: value" --from=
+  [ "$status" -eq 1 ]
+}
+
+@test "--boolean=value is rejected" {
+  run parse_args "--force" --force=true
+  [ "$status" -eq 1 ]
+}

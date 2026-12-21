@@ -2,7 +2,7 @@
 
 > Solutions for common issues with wtr
 
-[Back to README](../README.md) | [Configuration](configuration.md) | [Advanced Usage](advanced-usage.md)
+[Back to README](../README.md) | [Command Reference](commands.md) | [Configuration](configuration.md) | [Advanced Usage](advanced-usage.md)
 
 ---
 

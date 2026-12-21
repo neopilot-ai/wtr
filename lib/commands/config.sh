@@ -3,7 +3,7 @@
 # Config command
 cmd_config() {
   local scope="auto"
-  local action="" key="" value=""
+  local action="" action_explicit=0 key="" value=""
   local extra_args=""
 
   # Parse args flexibly: action, key, value, and --global/--local anywhere
@@ -26,6 +26,7 @@ cmd_config() {
         ;;
       get | set | unset | add | list)
         action="$1"
+        action_explicit=1
         shift
         ;;
       *)
@@ -77,10 +78,23 @@ cmd_config() {
         log_error "Usage: git wtr config get <key> [--local|--global|--system]"
         exit 1
       fi
+      # If action was implicit and key looks like a mistyped action, suggest it.
+      if [ "$action_explicit" -eq 0 ] && ! _cfg_is_known_key "$key"; then
+        local _act_match
+        _act_match=$(suggest_closest "$key" get set add unset list)
+        if [ -n "$_act_match" ]; then
+          log_error "Unknown config action: $key"
+          print_suggestions "action" "$key" get set add unset list || true
+          echo "" >&2
+          log_info "Usage: git wtr config {get|set|add|unset} <key> [value] [--local|--global]"
+          exit 1
+        fi
+      fi
       # Warn on unexpected extra arguments
       if [ -n "$extra_args" ]; then
         log_warn "get action: ignoring extra arguments: $extra_args"
       fi
+      _cfg_warn_unknown_key "$key" || true
       cfg_get_all "$key" "" "$scope"
       ;;
     set)
@@ -88,11 +102,13 @@ cmd_config() {
         log_error "Usage: git wtr config set <key> <value> [--local|--global]"
         exit 1
       fi
-      # Warn on unexpected extra arguments
-      if [ -n "$extra_args" ]; then
-        log_warn "set action: ignoring extra arguments: $extra_args"
-      fi
-      if ! _cfg_is_known_key "$key"; then
+      # Only warn about unknown keys when the key is not already set in Git,
+      # checking all configured values for that key. This preserves suggestions
+      # for unset typos such as "lst" and allows existing dotted Git keys to
+      # continue through the read path.
+      local key_in_git
+      key_in_git=$(git config --get "$key" 2>/dev/null || true)
+      if [ -z "$key_in_git" ] && ! _cfg_is_known_key "$key"; then
         log_warn "Unknown config key: $key (not a recognized wtr.* key)"
       fi
       cfg_set "$key" "$value" "$resolved_scope"
@@ -103,11 +119,13 @@ cmd_config() {
         log_error "Usage: git wtr config add <key> <value> [--local|--global]"
         exit 1
       fi
-      # Warn on unexpected extra arguments
-      if [ -n "$extra_args" ]; then
-        log_warn "add action: ignoring extra arguments: $extra_args"
-      fi
-      if ! _cfg_is_known_key "$key"; then
+      # Only warn about unknown keys when the key is not already set in Git,
+      # checking all configured values for that key. This preserves suggestions
+      # for unset typos such as "lst" and allows existing dotted Git keys to
+      # continue through the read path.
+      local key_in_git
+      key_in_git=$(git config --get "$key" 2>/dev/null || true)
+      if [ -z "$key_in_git" ] && ! _cfg_is_known_key "$key"; then
         log_warn "Unknown config key: $key (not a recognized wtr.* key)"
       fi
       cfg_add "$key" "$value" "$resolved_scope"
@@ -122,7 +140,13 @@ cmd_config() {
       if [ -n "$value" ] || [ -n "$extra_args" ]; then
         log_warn "unset action: ignoring extra arguments: ${value}${value:+ }${extra_args}"
       fi
-      if ! _cfg_is_known_key "$key"; then
+      # Only warn about unknown keys when the key is not already set in Git,
+      # checking all configured values for that key. This preserves suggestions
+      # for unset typos such as "lst" and allows existing dotted Git keys to
+      # continue through the read path.
+      local key_in_git
+      key_in_git=$(git config --get "$key" 2>/dev/null || true)
+      if [ -z "$key_in_git" ] && ! _cfg_is_known_key "$key"; then
         log_warn "Unknown config key: $key (not a recognized wtr.* key)"
       fi
       cfg_unset "$key" "$resolved_scope"
@@ -138,6 +162,8 @@ cmd_config() {
       ;;
     *)
       log_error "Unknown config action: $action"
+      print_suggestions "action" "$action" get set add unset list || true
+      echo "" >&2
       log_error "Usage: git wtr config [list] [--local|--global|--system]"
       log_error "       git wtr config {get|set|add|unset} <key> [value] [--local|--global]"
       exit 1

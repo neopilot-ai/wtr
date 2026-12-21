@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-
 # List command
 # shellcheck disable=SC2154  # _arg_* set by parse_args, _ctx_* set by resolve_*
 cmd_list() {
@@ -63,20 +62,18 @@ EOF
   fi
 
   # Human-readable output - table format
-  echo "Git Worktrees"
-  echo ""
-  printf "%-30s %s\n" "BRANCH" "PATH"
-  printf "%-30s %s\n" "------" "----"
+  local main_row="" linked_rows="" line
+  local is_main="" path="" branch="" status=""
 
-  local is_main="" path="" branch="" status="" linked_rows="" line
   while IFS= read -r line; do
     case "$line" in
       "")
-        [ -z "$path" ] && continue
-        if [ "$is_main" = "1" ]; then
-          printf "%-30s %s\n" "$branch [main repo]" "$path"
-        else
-          linked_rows="${linked_rows}${branch}"$'\t'"${path}"$'\n'
+        if [ -n "$path" ]; then
+          if [ "$is_main" = "1" ]; then
+            main_row="${branch} [main repo]"$'\t'"${status}"$'\t'"${path}"
+          else
+            linked_rows="${linked_rows}${branch}"$'\t'"${status}"$'\t'"${path}"$'\n'
+          fi
         fi
         is_main=""
         path=""
@@ -100,22 +97,25 @@ EOF
 $records
 EOF
 
-  if [ -n "$path" ]; then
-    if [ "$is_main" = "1" ]; then
-      printf "%-30s %s\n" "$branch [main repo]" "$path"
-    else
-      linked_rows="${linked_rows}${branch}"$'\t'"${path}"$'\n'
-    fi
+  echo ""
+  printf "%-${branch_width}s  %-8s %s\n" "BRANCH" "STATUS" "PATH"
+  printf "%-${branch_width}s  %-8s %s\n" "------" "------" "----"
+
+  if [ -n "$main_row" ]; then
+    IFS=$'\t' read -r row_branch row_status row_path <<ROW
+$main_row
+ROW
+    printf "%-${branch_width}s  %-8s %s\n" "$row_branch" "$row_status" "$row_path"
   fi
 
   if [ -n "$linked_rows" ]; then
-    printf "%s" "$linked_rows" | LC_ALL=C sort -t "$(printf '\t')" -k1,1 -k2,2 | while IFS=$'\t' read -r branch path; do
-      [ -z "$path" ] && continue
-      printf "%-30s %s\n" "$branch" "$path"
+    printf "%s" "$linked_rows" | LC_ALL=C sort -t "$(printf '\t')" -k1,1 -k3,3 | while IFS=$'\t' read -r row_branch row_status row_path; do
+      [ -z "$row_branch" ] && continue
+      printf "%-${branch_width}s  %-8s %s\n" "$row_branch" "$row_status" "$row_path"
     done
   fi
 
   echo ""
-  echo ""
+
   echo "Tip: Use 'git wtr list --porcelain' for machine-readable output"
 }

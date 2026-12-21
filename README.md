@@ -264,7 +264,7 @@ sequenceDiagram
 git wtr new <branch>
 git wtr editor <branch>
 git wtr ai <branch>
-git wtr run <branch> <cmd>
+git wtr run <branch> [--] <cmd>
 git wtr go <branch>
 git wtr list
 git wtr rm <branch>
@@ -344,7 +344,7 @@ Shell-capable agents (Devin, Claude Code, Codex, etc.) can drive `git wtr` direc
 git wtr list --porcelain                                  # Discover worktrees
 git wtr new agent/task --porcelain --no-hooks --no-copy   # Bare, script-friendly worktree
 git wtr pr 42                                             # Worktree for a GitHub PR (requires gh)
-git wtr run <branch> npm test                             # Run commands inside a worktree
+git wtr run <branch> -- npm test                          # Run commands inside a worktree
 ```
 
 Learn more: [AI Agent Usage](docs/agent-usage.md) | [Configuration](docs/configuration.md)
