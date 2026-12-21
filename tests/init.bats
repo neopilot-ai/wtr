@@ -10,7 +10,7 @@ setup() {
 }
 
 teardown() {
-  rm -rf "$BATS_TMPDIR/wtr-init-cache-$$"
+  :
 }
 
 run_generated_bash_wrapper_completion() {
@@ -1044,7 +1044,7 @@ run_generated_replacement_repo_hooks() (
 }
 
 @test "init skips cache when XDG_CACHE_HOME is a symlink" {
-  local target="$BATS_TMPDIR/wtr-init-elsewhere-$$"
+  local target="$BATS_TEST_TMPDIR/wtr-init-elsewhere"
   mkdir -p "$target"
   export XDG_CACHE_HOME="$BATS_TMPDIR/wtr-cache-symlink-$$"
   # Ensure XDG_CACHE_HOME is not a directory before creating the symlink
@@ -1063,7 +1063,7 @@ run_generated_replacement_repo_hooks() (
 
 @test "init does not read a poisoned cache through a symlinked file" {
   mkdir -p "$XDG_CACHE_HOME/wtr"
-  local outside="$BATS_TMPDIR/wtr-init-poison-$$"
+  local outside="$BATS_TEST_TMPDIR/wtr-init-poison"
   printf '%s\n%s\n' '# wtr-cache: version=test init=7 func=wtr shell=bash' 'echo PWNED' > "$outside"
   ln -s "$outside" "$XDG_CACHE_HOME/wtr/init-wtr.bash"
 

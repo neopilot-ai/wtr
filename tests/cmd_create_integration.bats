@@ -7,12 +7,12 @@ bats_require_minimum_version 1.5.0
 
 setup() {
   setup_integration_repo
-  export XDG_CONFIG_HOME="$BATS_TMPDIR/wtr-create-config-$$"
+  export XDG_CONFIG_HOME="$BATS_TEST_TMPDIR/config"
+  mkdir -p "$XDG_CONFIG_HOME"
   source_wtr_commands
 }
 
 teardown() {
-  rm -rf "$XDG_CONFIG_HOME"
   teardown_integration_repo
 }
 
@@ -94,7 +94,7 @@ assert_next_steps_suggestions() {
 }
 
 @test "cmd_create --porcelain emits only stable records and implies --yes" {
-  local stderr_file="$BATS_TMPDIR/create-porcelain-stderr-$$"
+  local stderr_file="$BATS_TEST_TMPDIR/create-porcelain-stderr"
   local result expected_path
   result=$(cmd_create machine-feature --from HEAD --no-fetch --porcelain 2>"$stderr_file")
   expected_path=$(canonicalize_path "$TEST_WORKTREES_DIR/machine-feature")
@@ -105,7 +105,7 @@ assert_next_steps_suggestions() {
 }
 
 @test "cmd_create --porcelain keeps hook stdout off the record stream" {
-  local stderr_file="$BATS_TMPDIR/create-hook-stderr-$$"
+  local stderr_file="$BATS_TEST_TMPDIR/create-hook-stderr"
   local result expected_path
   git config --add wtr.hook.postCreate "echo hook-noise"
 
@@ -117,7 +117,7 @@ assert_next_steps_suggestions() {
 }
 
 @test "cmd_create --porcelain reports untrusted hooks as skipped" {
-  local stderr_file="$BATS_TMPDIR/create-untrusted-stderr-$$"
+  local stderr_file="$BATS_TEST_TMPDIR/create-untrusted-stderr"
   local result expected_path
   git config -f "$TEST_REPO/.wtrconfig" --add hooks.postCreate "touch should-not-run"
 
@@ -147,7 +147,7 @@ assert_next_steps_suggestions() {
 }
 
 @test "cmd_create --porcelain does not emit success records when a hook fails" {
-  local stdout_file="$BATS_TMPDIR/create-failed-stdout-$$"
+  local stdout_file="$BATS_TEST_TMPDIR/create-failed-stdout"
   git config --add wtr.hook.postCreate "exit 7"
 
   run _cmd_create_capture_stdout "$stdout_file" machine-failed --from HEAD --no-fetch --porcelain

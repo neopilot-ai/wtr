@@ -2,7 +2,7 @@
 
 > Complete configuration guide for wtr
 
-[Back to README](../README.md) | [Advanced Usage](advanced-usage.md) | [Troubleshooting](troubleshooting.md)
+[Back to README](../README.md) | [Command Reference](commands.md) | [Advanced Usage](advanced-usage.md) | [Troubleshooting](troubleshooting.md)
 
 ---
 

@@ -3,6 +3,8 @@
 Shell-capable coding agents can call `git wtr` directly. A separate MCP server
 is not necessary for creating, locating, using, and removing worktrees.
 
+[Back to README](../README.md) | [Command Reference](commands.md) | [Configuration](configuration.md)
+
 ## Machine-readable creation
 
 Create a worktree with stable output:
@@ -57,10 +59,9 @@ applies without it: `.wtrconfig` hooks the user has not approved never run.
 ## Recommended agent lifecycle
 
 1. Inspect existing worktrees with `git wtr list --porcelain`.
-2. Create an isolated worktree with `git wtr new <branch> --porcelain`.
-3. Parse the `path` record and perform all task work inside that directory.
-4. Before handing off, run `git status --short --branch` in the worktree and
-   report its branch, changes, and validation results.
+2. Create an isolated worktree with `git wtr new <branch> --porcelain --no-hooks --no-copy --no-fetch` (adjust flags to your trust/setup needs).
+3. Parse the `path` record and perform all task work inside that directory, or run commands via `git wtr run <branch> -- <cmd>`.
+4. Before handing off, run `git status --short --branch` in the worktree and report its branch, changes, and validation results.
 5. Remove the worktree only when the user explicitly asks for cleanup.
 
 Agents should not run `git wtr trust`. Trusting committed `.wtrconfig` commands

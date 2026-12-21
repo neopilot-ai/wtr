@@ -57,6 +57,7 @@ _pa_match_flag() {
       if [ "$has_value" = "1" ]; then
         if [ -z "$next_val" ]; then
           log_error "$flag requires a value"
+          log_info "Run 'git wtr ${_WTR_CURRENT_COMMAND:-help} --help' for usage"
           exit 1
         fi
         eval "_arg_${canonical}=\"\$next_val\""
@@ -107,10 +108,63 @@ EOF
         break
         ;;
       -*)
-        if _pa_match_flag "$_pa_spec" "$@"; then
-          shift "$_pa_shift_count"
+        local _pa_flag="$1" _pa_next="${2:-}" _pa_used_eq=0
+        case "$_pa_flag" in
+          --*=*)
+            _pa_next="${_pa_flag#*=}"
+            _pa_flag="${_pa_flag%%=*}"
+            _pa_used_eq=1
+            ;;
+        esac
+
+        if _pa_match_flag "$_pa_spec" "$_pa_flag" "$_pa_next"; then
+          if [ "$_pa_used_eq" -eq 1 ]; then
+            # --flag=value consumed only the current token. Reject boolean flags
+            # that were matched while ignoring the "=value" payload.
+            local _pa_canonical="${_pa_flag#--}"
+            _pa_canonical="${_pa_canonical#-}"
+            _pa_canonical="${_pa_canonical//-/_}"
+            local _pa_is_value=0 _pa_line
+            while IFS= read -r _pa_line; do
+              [ -z "$_pa_line" ] && continue
+              case "$_pa_line" in
+                *": value")
+                  local _pa_clean="${_pa_line%: value}"
+                  local _pa_spec_name="${_pa_clean%%|*}"
+                  _pa_spec_name="${_pa_spec_name#--}"
+                  _pa_spec_name="${_pa_spec_name#-}"
+                  _pa_spec_name="${_pa_spec_name//-/_}"
+                  if [ "$_pa_spec_name" = "$_pa_canonical" ]; then
+                    _pa_is_value=1
+                    break
+                  fi
+                  ;;
+              esac
+            done <<EOF
+$_pa_spec
+EOF
+            if [ "$_pa_shift_count" -eq 1 ] && [ "$_pa_is_value" -eq 0 ]; then
+              log_error "Flag does not take a value: $_pa_flag"
+              exit 1
+            fi
+            shift 1
+          else
+            shift "$_pa_shift_count"
+          fi
         else
           log_error "Unknown flag: $1"
+          local _pa_cands=() _pa_cand
+          while IFS= read -r _pa_cand; do
+            [ -n "$_pa_cand" ] && _pa_cands+=("$_pa_cand")
+          done <<CANDS
+$(printf '%s\n' "$_pa_spec" | sed 's/: value$//' | tr '|' '\n')
+CANDS
+          if [ ${#_pa_cands[@]} -gt 0 ]; then
+            if print_suggestions "flag" "$_pa_flag" "${_pa_cands[@]}"; then
+              echo "" >&2
+            fi
+          fi
+          log_info "Run 'git wtr ${_WTR_CURRENT_COMMAND:-help} --help' for usage"
           exit 1
         fi
         ;;
